@@ -12,7 +12,7 @@ const TOKENS_PATH = "tokens/tokens.json";
 const OUTPUT_PATH = "src/app/tokens.generated.css";
 const GLOBALS_PATH = "src/app/globals.css";
 // next/font가 런타임에 주입하는 변수
-const EXTERNAL_VARIABLES = new Set(["--font-pretendard"]);
+const EXTERNAL_VARIABLES = new Set(["--font-pretendard", "--font-jua"]);
 const SIZE_SUFFIX: Record<string, string> = { large: "lg", medium: "md", small: "sm" };
 const TYPOGRAPHY_ROLES = new Set(["display", "heading", "title", "body", "label", "caption"]);
 

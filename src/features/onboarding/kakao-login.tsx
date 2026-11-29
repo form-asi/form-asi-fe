@@ -1,6 +1,5 @@
 "use client";
 
-import localFont from "next/font/local";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import CircleCloseIcon from "@/assets/icons/circle-close.svg";
@@ -11,13 +10,6 @@ import {
   KAKAO_LOGIN_MESSAGES,
 } from "@/features/onboarding/kakao-login-messages";
 import { ROUTES } from "@/lib/routes";
-import { cn } from "@/lib/utils";
-
-const brandFont = localFont({
-  src: "../../assets/fonts/jua-brand.ttf",
-  weight: "400",
-  display: "swap",
-});
 
 export function KakaoLogin() {
   const router = useRouter();
@@ -43,7 +35,7 @@ export function KakaoLogin() {
             <div className="flex h-15.5 w-19.75 items-center justify-center bg-inverse-foreground text-caption-lg text-foreground">
               {KAKAO_LOGIN_MESSAGES.logoPlaceholder}
             </div>
-            <h1 className={cn(brandFont.className, "text-display-lg text-inverse-foreground")}>
+            <h1 className="font-emphasis text-display-lg text-inverse-foreground">
               {KAKAO_LOGIN_MESSAGES.title}
             </h1>
           </div>

@@ -20,7 +20,7 @@ export function MyHelpTimeCard({ helpTimeBalance }: { helpTimeBalance: number })
           <div className="flex flex-col gap-1.5">
             <p
               className={cn(
-                "flex items-center gap-1 text-emphasis-heading-lg font-bold",
+                "flex items-center gap-1 font-emphasis text-emphasis-heading-lg",
                 helpTimeBalance < 0 ? "text-destructive" : "text-brand",
               )}
             >

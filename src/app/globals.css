@@ -81,6 +81,7 @@
   --color-line-strong: var(--line-neutral-primary);
   --color-line-subtle: var(--line-neutral-tertiary);
   --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-emphasis: var(--font-jua), var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
