@@ -7,6 +7,7 @@
 
 @theme {
   --spacing: 0.25rem;
+  --breakpoint-app: 30rem;
   --text-kakao-label: 1.0625rem;
   --text-kakao-label--line-height: 1.24;
   --text-kakao-label--letter-spacing: -0.02em;
@@ -20,7 +21,7 @@
   --spacing-empty-state-action: var(--empty-state-action-width);
   --spacing-dialog-inset: var(--dialog-inset);
   --spacing-dialog-gap: var(--dialog-gap);
-  --spacing-dialog-width: calc(100vw - var(--dialog-viewport-inset) * 2);
+  --spacing-dialog-width: calc(var(--app-viewport-width) - var(--dialog-viewport-inset) * 2);
   --spacing-dialog-height: calc(100dvh - var(--dialog-viewport-inset) * 2);
   --container-dialog: var(--dialog-max-width);
   --container-dialog-sm: var(--dialog-max-width-sm);
@@ -40,6 +41,8 @@
   --spacing-cta-safe-bottom: var(--bottom-cta-safe-bottom);
   --spacing-bottom-cta: calc(var(--control-height-lg) + var(--cta-inset) * 2);
   --spacing-app: var(--app-max-width);
+  --spacing-app-min: var(--app-min-width);
+  --spacing-app-center: calc(var(--app-viewport-width) / 2);
   --spacing-header: var(--header-height);
   --spacing-tab-bar: var(--tab-bar-height);
   --spacing-control: var(--control-height);
@@ -133,10 +136,10 @@
   --dialog-max-width: 24rem;
   --dialog-max-width-sm: 16rem;
   --toast-radius: 9999px;
-  --toast-width: calc(min(100vw, var(--app-max-width)) - var(--page-inset) * 2);
+  --toast-width: calc(min(var(--app-viewport-width), var(--app-max-width)) - var(--page-inset) * 2);
   --toast-inset-inline: max(
     var(--page-inset),
-    calc((100vw - var(--app-max-width)) / 2 + var(--page-inset))
+    calc((var(--app-viewport-width) - var(--app-max-width)) / 2 + var(--page-inset))
   );
   --toast-navigation-height: 0px;
   --toast-cta-height: 0px;
@@ -156,7 +159,9 @@
   );
   --bottom-cta-offset: 0px;
   --bottom-cta-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --app-max-width: 30rem;
+  --app-min-width: 20rem;
+  --app-max-width: var(--breakpoint-app);
+  --app-viewport-width: max(100vw, var(--app-min-width));
   --header-height: 3rem;
   --tab-bar-height: 3rem;
   --control-height: 2.5rem;
@@ -220,9 +225,14 @@
 }
 
 @layer components {
-  body:has([data-slot="kakao-login"]),
   [data-slot="app-shell"]:has([data-slot="kakao-login"]) {
     background-color: var(--surface-brand-primary);
+  }
+
+  @media (width <= theme(--breakpoint-app)) {
+    body:has([data-slot="kakao-login"]) {
+      background-color: var(--surface-brand-primary);
+    }
   }
 
   body {
@@ -232,6 +242,10 @@
       var(--toast-cta-height) +
       var(--page-inset)
     );
+  }
+
+  [data-sonner-toaster] {
+    min-width: calc(var(--app-min-width) - var(--page-inset) * 2);
   }
 
   /* Activity가 숨겨 둔 이전 화면은 토스트 여백 계산에서 제외한다. */
@@ -263,6 +277,6 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply min-w-app-min font-sans;
   }
 }

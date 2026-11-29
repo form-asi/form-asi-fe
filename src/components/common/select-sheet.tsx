@@ -82,7 +82,7 @@ function SelectSheet<OptionValue extends string>(props: SelectSheetProps<OptionV
       </Drawer.Trigger>
       <Drawer.Portal>
         <Drawer.Backdrop className="fixed inset-0 z-50 bg-overlay transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
+        <Drawer.Viewport className="fixed inset-0 z-50 flex min-w-app-min items-end justify-center">
           <Drawer.Popup className="flex max-h-[80dvh] w-full max-w-app translate-y-(--drawer-swipe-movement-y) flex-col gap-2 rounded-t-2xl bg-popover pt-2 pb-[max(env(safe-area-inset-bottom),1rem)] text-popover-foreground transition-transform duration-200 outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full">
             <div
               aria-hidden="true"

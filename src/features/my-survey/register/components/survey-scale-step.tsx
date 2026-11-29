@@ -32,30 +32,34 @@ function SurveyHelpTimeSummary({ helpTimeBalance }: { helpTimeBalance: number })
       aria-live="polite"
       className="flex flex-col gap-2.5 rounded-sm bg-muted p-4 text-label-md"
     >
-      <div className="flex items-center justify-between">
-        <span>{REGISTER_MESSAGES.requiredHelpTime}</span>
-        <span className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="shrink-0">{REGISTER_MESSAGES.requiredHelpTime}</span>
+        <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
           {helpTimeCost.status !== "incomplete" && (
-            <span className="text-label-sm text-foreground-quaternary">
+            <span className="text-label-sm whitespace-nowrap text-foreground-quaternary">
               {REGISTER_MESSAGES.costFormula(
                 helpTimeCost.durationMinutes,
                 helpTimeCost.respondentCount,
               )}
             </span>
           )}
-          <span className="text-title-lg font-semibold">{formatHelpTime(requiredHelpTime)}</span>
+          <span className="text-title-lg font-semibold whitespace-nowrap">
+            {formatHelpTime(requiredHelpTime)}
+          </span>
         </span>
       </div>
-      <div className="flex items-end justify-between">
-        <span>{REGISTER_MESSAGES.myHelpTime}</span>
-        <span className="text-label-lg font-medium">{formatHelpTime(helpTimeBalance)}</span>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <span className="shrink-0">{REGISTER_MESSAGES.myHelpTime}</span>
+        <span className="ml-auto text-label-lg font-medium whitespace-nowrap">
+          {formatHelpTime(helpTimeBalance)}
+        </span>
       </div>
       {helpTimeCost.status === "insufficient" && (
         <>
           <hr className="border-line-subtle" />
-          <div className="flex items-center justify-between text-destructive">
-            <span className="font-medium">{REGISTER_MESSAGES.shortfallHelpTime}</span>
-            <span className="text-title-lg font-semibold">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-destructive">
+            <span className="shrink-0 font-medium">{REGISTER_MESSAGES.shortfallHelpTime}</span>
+            <span className="ml-auto text-title-lg font-semibold whitespace-nowrap">
               {formatHelpTime(helpTimeCost.missingHelpTime)}
             </span>
           </div>
