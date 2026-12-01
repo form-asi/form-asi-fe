@@ -264,6 +264,21 @@
     --toast-cta-height: calc(var(--control-height-lg) + var(--cta-inset) * 2);
   }
 
+  body:has(
+    [data-slot="survey-participation-actions"]:not(
+        [style*="display: none"],
+        [style*="display: none"] *
+      )
+  ) {
+    --toast-cta-height: calc(
+      var(--control-height-lg) *
+      2 +
+      var(--layout-gap) +
+      var(--cta-inset) *
+      2
+    );
+  }
+
   [data-slot="app-shell"][data-navigation="true"] {
     --app-bottom-height: var(--tab-bar-safe-height);
     --bottom-cta-offset: var(--tab-bar-safe-height);
