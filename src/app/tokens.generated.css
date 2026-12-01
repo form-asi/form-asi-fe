@@ -15,6 +15,7 @@
   --foreground-negative-primary: #ed0824;
   --foreground-inverse-primary: #ffffff;
   --foreground-inverse-secondary: rgba(255, 255, 255, 0.7);
+  --foreground-info-primary: #2e80fe;
   --surface-brand-primary: #ed660c;
   --surface-brand-primary-hover: #dc5d00;
   --surface-brand-primary-pressed: #c75300;
@@ -47,6 +48,7 @@
   --surface-neutral-tertiary-pressed: rgba(27, 27, 27, 0.08);
   --surface-elevated-primary: #ffffff;
   --surface-dim-primary: rgba(17, 17, 17, 0.3);
+  --surface-info-secondary: rgba(46, 128, 254, 0.08);
   --background-neutral-primary: #ffffff;
   --background-neutral-secondary: #f9f9f9;
   --line-neutral-primary: #919191;

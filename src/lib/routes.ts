@@ -7,6 +7,7 @@ export const ROUTES = {
   authCallback: "/auth/callback",
   onboardingProfile: "/onboarding/profile",
   explore: "/explore",
+  surveyDetail: (surveyId: number) => `/explore/${surveyId}` as const,
   mySurvey: "/my-survey",
   surveyRegister: "/my-survey/new",
   myPage: "/my-page",
@@ -15,4 +16,4 @@ export const ROUTES = {
   settings: "/my-page/settings",
 } as const;
 
-export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
+export type AppRoute = Extract<(typeof ROUTES)[keyof typeof ROUTES], string>;

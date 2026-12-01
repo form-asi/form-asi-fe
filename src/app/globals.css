@@ -70,6 +70,8 @@
   --color-kakao: var(--kakao-background);
   --color-kakao-foreground: var(--kakao-foreground);
   --color-positive: var(--foreground-positive-primary);
+  --color-info: var(--foreground-info-primary);
+  --color-info-subtle: var(--surface-info-secondary);
   --color-cautionary: var(--foreground-cautionary-primary);
   --color-cautionary-subtle: var(--surface-cautionary-secondary);
   --color-inverse: var(--surface-inverse-primary);
