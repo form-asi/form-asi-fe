@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const alertDialogContentVariants = cva(
-  "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-dialog-height w-dialog-width -translate-1/2 gap-dialog-gap overflow-y-auto rounded-xl bg-popover p-dialog-inset pb-5 text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+  "group/alert-dialog-content fixed top-1/2 left-app-center z-50 grid max-h-dialog-height w-dialog-width -translate-1/2 gap-dialog-gap overflow-y-auto rounded-xl bg-popover p-dialog-inset pb-5 text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
   {
     variants: {
       size: { default: "max-w-dialog", sm: "max-w-dialog-sm" },

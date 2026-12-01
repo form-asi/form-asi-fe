@@ -17,7 +17,7 @@ function HelpTimeChip({ helpTimeBalance }: HelpTimeChipProps) {
       data-slot="help-time-chip"
       className="flex shrink-0 items-center rounded-full py-1.5 pr-1.5 pl-2 text-foreground-quaternary"
     >
-      <span className="flex items-end gap-1">
+      <span className="flex items-end gap-1 font-emphasis whitespace-nowrap">
         <span className="text-emphasis-caption-sm">{UI_MESSAGES.myHelpTime}</span>
         <span
           className={cn(
@@ -28,7 +28,7 @@ function HelpTimeChip({ helpTimeBalance }: HelpTimeChipProps) {
           {formatHelpTime(helpTimeBalance)}
         </span>
       </span>
-      <ChevronRightIcon />
+      <ChevronRightIcon aria-hidden="true" className="shrink-0" />
     </Link>
   );
 }
