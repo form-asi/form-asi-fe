@@ -149,7 +149,7 @@
   --section-label-inset-x: 0.5rem;
   --section-label-inset-y: 0.25rem;
   --page-inset: 1rem;
-  --header-inset: 1rem;
+  --header-inset: 1.25rem;
   --layout-gap: 0.5rem;
   --cta-inset: 0.75rem;
   --layout-border-width: 1px;
@@ -164,7 +164,7 @@
   --app-min-width: 20rem;
   --app-max-width: var(--breakpoint-app);
   --app-viewport-width: max(100vw, var(--app-min-width));
-  --header-height: 3rem;
+  --header-height: 3.5rem;
   --tab-bar-height: 3rem;
   --control-height: 2.5rem;
   --control-height-sm: 2rem;

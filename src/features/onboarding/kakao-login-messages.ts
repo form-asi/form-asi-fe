@@ -1,5 +1,7 @@
+import { UI_MESSAGES } from "@/lib/ui-messages";
+
 export const KAKAO_LOGIN_MESSAGES = {
-  title: "폼앗이",
+  title: UI_MESSAGES.serviceName,
   logoPlaceholder: "로고 심볼",
   copyPlaceholder: "카피 - 추후 지정",
   continueWithKakao: "카카오로 계속하기",

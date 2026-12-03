@@ -1,19 +1,27 @@
+"use client";
+
 import Link from "next/link";
 import { type ReactNode } from "react";
 import ArrowLeftIcon from "@/assets/icons/arrow-left.svg";
+import BellIcon from "@/assets/icons/bell.svg";
+import BrandMarkIcon from "@/assets/icons/brand-mark.svg";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useHeaderScroll } from "@/hooks/use-header-scroll";
 import { UI_MESSAGES } from "@/lib/ui-messages";
+import { cn } from "@/lib/utils";
 
-// 32px 터치 영역 안의 16px 아이콘을 디자인 위치(좌측 여백 + 4px)에 맞춤
-const BACK_OFFSET = "-ml-1";
+// 32px 터치 영역을 유지하면서 아이콘·제목을 디자인의 20px·42px 위치에 맞춘다.
+const BACK_OFFSET = "-ml-2 -mr-1";
 
 type HeaderBackAction = { href: string; onBack?: never } | { href?: never; onBack: () => void };
 
 type AppHeaderProps = {
-  title?: string;
-  back?: HeaderBackAction;
   rightSlot?: ReactNode;
-};
+} & (
+  | { variant: "home"; title?: never; back?: never }
+  | { variant?: "tab"; title: string; back?: never }
+  | { variant?: "detail"; title?: string; back: HeaderBackAction }
+);
 
 function HeaderBackControl({ action }: { action: HeaderBackAction }) {
   if (action.href !== undefined) {
@@ -41,13 +49,52 @@ function HeaderBackControl({ action }: { action: HeaderBackAction }) {
   );
 }
 
-function AppHeader({ title, back, rightSlot }: AppHeaderProps) {
+function AppHeader({ variant, title, back, rightSlot }: AppHeaderProps) {
+  const { headerRef, isScrolled } = useHeaderScroll();
+  const headerVariant = variant ?? (back ? "detail" : "tab");
+  const isHome = headerVariant === "home";
   return (
-    <header className="flex min-h-header items-center gap-0.5 bg-background px-header-inset">
-      {back && <HeaderBackControl action={back} />}
-      {title && <h1 className="min-w-0 truncate text-title-sm font-semibold">{title}</h1>}
-      {rightSlot && (
-        <div className="ml-auto flex shrink-0 items-center gap-layout-gap">{rightSlot}</div>
+    <header
+      ref={headerRef}
+      data-slot="app-header"
+      data-variant={headerVariant}
+      data-scrolled={isScrolled}
+      className={cn(
+        "sticky top-safe-top z-10 flex h-header shrink-0 items-center gap-layout-gap bg-background px-header-inset py-2",
+        isScrolled && "border-b border-line-subtle",
+      )}
+    >
+      {isHome ? (
+        <div className="flex flex-1 items-center gap-1.25 text-brand">
+          <BrandMarkIcon className="shrink-0" />
+          <span className="font-emphasis text-emphasis-label-lg leading-[normal]">
+            {UI_MESSAGES.serviceName}
+          </span>
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-1 items-center gap-0.5">
+          {back && <HeaderBackControl action={back} />}
+          {title && (
+            <h1
+              className={cn(
+                "min-w-0 truncate font-semibold",
+                headerVariant === "tab" ? "text-title-lg" : "text-title-sm",
+              )}
+            >
+              {title}
+            </h1>
+          )}
+        </div>
+      )}
+      {(rightSlot || isHome) && (
+        <div className={cn("flex shrink-0 items-center", isHome ? "gap-1.5" : "gap-3")}>
+          {rightSlot}
+          {isHome && (
+            <span role="img" aria-label={UI_MESSAGES.notifications}>
+              <BellIcon />
+            </span>
+          )}
+        </div>
       )}
     </header>
   );

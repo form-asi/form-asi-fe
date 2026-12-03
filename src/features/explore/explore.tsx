@@ -48,9 +48,8 @@ function ExploreResults() {
 
 export function Explore() {
   return (
-    <section className="flex flex-col gap-2 pb-4">
-      <h1 className="px-page-inset py-2 text-title-lg font-semibold">{MESSAGES.title}</h1>
+    <div className="pb-4">
       <ExploreResults />
-    </section>
+    </div>
   );
 }
