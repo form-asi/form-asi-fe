@@ -8,7 +8,7 @@ import { UI_MESSAGES } from "@/lib/ui-messages";
 
 const APP_TABS = [
   { href: ROUTES.home, label: "홈" },
-  { href: ROUTES.explore, label: "탐색" },
+  { href: ROUTES.explore, label: "전체 설문" },
   { href: ROUTES.mySurvey, label: "내 설문" },
   { href: ROUTES.myPage, label: "마이페이지" },
 ] as const;
