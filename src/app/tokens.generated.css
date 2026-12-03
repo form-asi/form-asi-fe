@@ -32,9 +32,9 @@
   --surface-negative-primary-hover: #d80620;
   --surface-negative-primary-pressed: #c2051d;
   --surface-negative-primary-disabled: #ffc7c2;
-  --surface-negative-secondary: rgba(237, 8, 36, 0.08);
-  --surface-negative-secondary-hover: rgba(237, 8, 36, 0.12);
-  --surface-negative-secondary-pressed: rgba(237, 8, 36, 0.18);
+  --surface-negative-secondary: rgba(254, 41, 50, 0.08);
+  --surface-negative-secondary-hover: rgba(254, 41, 50, 0.12);
+  --surface-negative-secondary-pressed: rgba(254, 41, 50, 0.18);
   --surface-negative-tertiary-pressed: rgba(237, 8, 36, 0.08);
   --surface-inverse-primary: rgba(27, 27, 27, 0.9);
   --surface-inverse-primary-hover: rgba(48, 48, 48, 0.9);
@@ -45,6 +45,7 @@
   --surface-neutral-primary-pressed: rgba(27, 27, 27, 0.15);
   --surface-neutral-primary-disabled: rgba(27, 27, 27, 0.05);
   --surface-neutral-secondary: rgba(27, 27, 27, 0.05);
+  --surface-neutral-secondary-hover: rgba(27, 27, 27, 0.03);
   --surface-neutral-tertiary-pressed: rgba(27, 27, 27, 0.08);
   --surface-elevated-primary: #ffffff;
   --surface-dim-primary: rgba(17, 17, 17, 0.3);
@@ -59,6 +60,8 @@
   --line-brand-primary: #ed660c;
   --line-brand-primary-focus: rgba(199, 83, 0, 0.9);
   --line-negative-primary: #ed0824;
+  --line-info-primary: #0470f5;
+  --line-inverse-primary: #262626;
 }
 
 @theme {
