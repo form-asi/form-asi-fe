@@ -1,15 +1,39 @@
+import { useRouter, useSearchParams } from "next/navigation";
+import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
+import { showParticipationNotice } from "@/features/explore/components/participation-notice";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
+import { useStartSurvey } from "@/features/explore/hooks/use-start-survey";
+import { getCertificationReturnRoute } from "@/features/explore/lib/external-survey-navigation";
 import { getParticipationActions } from "@/features/explore/lib/survey-participation";
-import { type SurveyParticipation } from "@/features/explore/mocks/explore-survey-types";
+import {
+  SURVEY_SLOT_STATUS,
+  type SurveyId,
+  type SurveyParticipation,
+} from "@/features/explore/mocks/explore-survey-types";
+import { ROUTES } from "@/lib/routes";
 
 export function SurveyParticipationActions({
   participation,
+  surveyId,
 }: {
   participation: SurveyParticipation;
+  surveyId: SurveyId;
 }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { handleStartSurvey, isStarting } = useStartSurvey(surveyId);
   const { canStart, canCertify, notice } = getParticipationActions(participation);
-  // shortcut: 자리 확보·외부 설문 이동·완료 인증은 다음 태스크에서 버튼에 연결한다.
+  function handleCertifyResponse() {
+    if (participation.slotStatus === SURVEY_SLOT_STATUS.NONE) {
+      showParticipationNotice(MESSAGES.startFirst);
+      return;
+    }
+    const returnTo = getCertificationReturnRoute(searchParams.get("returnTo"));
+    router.push(
+      `${ROUTES.surveyCertify(surveyId)}?from=detail&returnTo=${encodeURIComponent(returnTo)}`,
+    );
+  }
   return (
     <footer
       data-slot="survey-participation-actions"
@@ -20,17 +44,25 @@ export function SurveyParticipationActions({
         type="button"
         size="lg"
         fullWidth
-        disabled={!canStart}
+        disabled={!canStart || isStarting}
+        onClick={() => void handleStartSurvey()}
+        aria-label={MESSAGES.startSurvey}
+        aria-busy={isStarting}
         className="disabled:border-transparent disabled:bg-(--surface-brand-primary-disabled) disabled:text-primary-foreground"
       >
-        {MESSAGES.startSurvey}
+        {isStarting ? (
+          <LoadingSpinner label={MESSAGES.certification.starting} className="py-0" />
+        ) : (
+          MESSAGES.startSurvey
+        )}
       </Button>
       <Button
         type="button"
         variant="secondary"
         size="lg"
         fullWidth
-        disabled={!canCertify}
+        disabled={!canCertify || isStarting}
+        onClick={handleCertifyResponse}
         className="disabled:border-transparent disabled:bg-(--surface-neutral-primary-disabled)"
       >
         {MESSAGES.certifyResponse}

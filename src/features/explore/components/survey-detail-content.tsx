@@ -81,7 +81,7 @@ export function SurveyDetailContent({
           </div>
         </section>
       </article>
-      <SurveyParticipationActions participation={survey.participation} />
+      <SurveyParticipationActions surveyId={survey.surveyId} participation={survey.participation} />
     </>
   );
 }

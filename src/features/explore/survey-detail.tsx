@@ -1,13 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
 import { SurveyDetailContent } from "@/features/explore/components/survey-detail-content";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
+import { useReturnFromExternalSurvey } from "@/features/explore/hooks/use-return-from-external-survey";
 import { useSurveyDetail } from "@/features/explore/hooks/use-survey-detail";
+import { getCertificationReturnRoute } from "@/features/explore/lib/external-survey-navigation";
 import { type SurveyId } from "@/features/explore/mocks/explore-survey-types";
 import { ROUTES } from "@/lib/routes";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -52,6 +54,12 @@ function SurveyDetailResult({ surveyId }: { surveyId: SurveyId }) {
 
 export function SurveyDetail({ surveyId }: { surveyId: SurveyId }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = getCertificationReturnRoute(searchParams.get("returnTo"));
+  useReturnFromExternalSurvey(
+    surveyId,
+    `${ROUTES.surveyCertify(surveyId)}?from=detail&returnTo=${encodeURIComponent(returnTo)}`,
+  );
   return (
     <div
       data-slot="survey-detail"
