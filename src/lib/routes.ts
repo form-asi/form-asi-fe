@@ -8,6 +8,7 @@ export const ROUTES = {
   onboardingProfile: "/onboarding/profile",
   explore: "/explore",
   surveyDetail: (surveyId: number) => `/explore/${surveyId}` as const,
+  surveyCertify: (surveyId: number) => `/explore/${surveyId}/certify` as const,
   mySurvey: "/my-survey",
   surveyRegister: "/my-survey/new",
   myPage: "/my-page",
