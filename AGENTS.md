@@ -26,16 +26,20 @@ Users answer surveys to earn "help time" and spend it to collect responses for t
 - `bun run check`: Biome format check + ESLint + typecheck. Run it before reporting completion.
 - `bun run format`: Biome format + import sorting
 - `bun run api:gen`: regenerate the API client with Orval. Never edit `src/api/generated/` by hand.
+- `bun run tokens:build`: regenerate `src/app/tokens.generated.css` from `tokens/tokens.json` (Tokens Studio). Never edit the generated file by hand.
 - `bunx shadcn add <component>`: add shadcn components into `src/components/ui/`
 
 ## Project structure
 
 - `src/app/`: routes only. Keep pages thin and compose from `features/`.
 - `src/features/<feature>/`: screen-level UI, hooks, and logic per feature (`onboarding`, `explore`, `my-survey`, `my-page`, `notification`, `admin`).
+  - Inside a feature, reuse the `src/` folder names: the root holds the top-level component, zod schema, options, and messages; then `components/` (including step components), `hooks/`, `lib/` (pure domain rules and helpers), and `mocks/` (temporary API stand-ins until Orval hooks exist).
+  - Do not add `model/`, `api/`, or `steps/` folders, and do not use a `Screen` suffix in names.
 - `src/components/ui/`: shadcn primitives. Only adjust tokens and variants; no business logic.
 - `src/components/common/`: service-wide UI compositions (AppHeader, TabBar, BottomSheet, FormField).
-- `src/components/domain/`: domain UI shared across features (HelpTimeBar `C-01`, SurveyCard `C-02`).
+- `src/components/domain/`: domain UI shared across features (HelpTimeBar `C-01`, SurveyCard `C-02`). Keep it flat: a component group gets one folder with its files side by side, without the `components/`·`hooks/`·`lib/` split used in features.
 - `src/api/`: Orval output and `fetcher.ts`.
+- `src/assets/icons/`: SVG files exported from Figma as-is. Import them as React components (`import ArrowLeftIcon from "@/assets/icons/arrow-left.svg"`); SVGR converts colors to `currentColor`, so set color with text utilities.
 - `src/lib/`, `src/hooks/`, `src/providers/`: shared utilities, hooks, and providers.
 - Design tokens live in `src/app/globals.css` (`@theme`). Never hardcode colors or spacing values.
 
@@ -66,6 +70,7 @@ Users answer surveys to earn "help time" and spend it to collect responses for t
 
 - Reuse existing shared hooks, utilities, constants, and common components when they fit the task.
 - Keep shared user-facing messages (toasts, errors) in one place and reuse them instead of duplicating strings.
+- Use `ROUTES` from `src/lib/routes.ts` for every `href`, `router.push`, and `router.replace`. Never hardcode route paths; add new screens to `ROUTES` first.
 - Before modifying shared or widely reused code, report the affected scope, expected side effects, and potential risks, then get approval before proceeding.
 - Treat `src/components/ui`, `src/components/common`, `src/components/domain`, `src/lib`, `src/hooks`, `src/providers`, `src/api/fetcher.ts`, and `src/app/globals.css` as shared code.
 

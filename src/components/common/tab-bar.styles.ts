@@ -15,5 +15,5 @@ export const tabLinkVariants = cva(
 
 export const tabBarStyles = {
   navigation:
-    "fixed bottom-0 left-1/2 z-20 flex w-full max-w-app -translate-x-1/2 border-t border-line-subtle bg-background pr-safe-right pb-safe-bottom pl-safe-left",
+    "fixed bottom-0 left-app-center z-20 flex w-full max-w-app min-w-app-min -translate-x-1/2 border-t border-line-subtle bg-background pr-safe-right pb-safe-bottom pl-safe-left",
 } as const;

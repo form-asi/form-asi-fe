@@ -1,15 +1,13 @@
 "use client";
 
 import { useFormContext, useWatch } from "react-hook-form";
-import { FormField } from "@/components/common/form-field";
-import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  OnboardingRequestOccupation,
+  OnboardingRequestPetExperience,
+} from "@/api/generated/models";
+import { FormField } from "@/components/common/form-field";
+import { SelectSheet } from "@/components/common/select-sheet";
+import { Input } from "@/components/ui/input";
 import { PROFILE_MESSAGES } from "./profile-messages";
 import { type ProfileValues } from "./profile-schema";
 
@@ -30,7 +28,6 @@ type ProfileSelectFieldProps = {
   label: string;
   options: readonly ProfileOption[];
   required?: boolean;
-  labelHint?: string;
   otherFieldName?: OtherFieldName;
 } & (
   | { name: SingleSelectName; multiple?: false }
@@ -42,18 +39,22 @@ export function ProfileSelectField(props: ProfileSelectFieldProps) {
   const { control, setValue, formState } = useFormContext<ProfileValues>();
   const selection = useWatch({ control, name: props.name });
   const hasOtherSelection = Array.isArray(selection)
-    ? selection.includes("ETC")
-    : selection === "ETC";
+    ? selection.includes(OnboardingRequestOccupation.OTHER)
+    : selection === OnboardingRequestOccupation.OTHER;
   const { otherFieldName } = props;
 
   function clearHiddenFields(nextSelection: string | string[]) {
     const keepsOther = Array.isArray(nextSelection)
-      ? nextSelection.includes("ETC")
-      : nextSelection === "ETC";
+      ? nextSelection.includes(OnboardingRequestOccupation.OTHER)
+      : nextSelection === OnboardingRequestOccupation.OTHER;
     if (otherFieldName && !keepsOther) {
       setValue(otherFieldName, "", { shouldDirty: true, shouldValidate: true });
     }
-    if (props.name === "petExperience" && nextSelection !== "PAST" && nextSelection !== "CURRENT") {
+    if (
+      props.name === "petExperience" &&
+      nextSelection !== OnboardingRequestPetExperience.PAST &&
+      nextSelection !== OnboardingRequestPetExperience.CURRENT
+    ) {
       setValue("petTypes", [], { shouldDirty: true, shouldValidate: true });
     }
   }
@@ -62,15 +63,6 @@ export function ProfileSelectField(props: ProfileSelectFieldProps) {
     props.required || props.multiple
       ? props.options
       : [{ value: "", label: PROFILE_MESSAGES.clearSelection }, ...props.options];
-  const selectOptions = (
-    <SelectContent>
-      {options.map((option) => (
-        <SelectItem key={option.value} value={option.value}>
-          {option.label}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  );
 
   return (
     <div className="flex flex-col gap-layout-gap">
@@ -80,13 +72,17 @@ export function ProfileSelectField(props: ProfileSelectFieldProps) {
           name={props.name}
           label={props.label}
           required={props.required}
-          labelHint={props.labelHint}
+          showOptionalTag={false}
           render={({ field, controlProps }) => (
-            <Select<string, true>
-              multiple
-              value={field.value}
-              items={options}
+            <SelectSheet
+              {...controlProps}
+              ref={field.ref}
+              onBlur={field.onBlur}
               disabled={formState.isSubmitting}
+              multiple
+              title={props.label}
+              options={options}
+              value={field.value}
               onValueChange={(selectedCodes) => {
                 const orderedCodes = options
                   .filter((option) => selectedCodes.includes(option.value))
@@ -94,12 +90,7 @@ export function ProfileSelectField(props: ProfileSelectFieldProps) {
                 field.onChange(orderedCodes);
                 clearHiddenFields(orderedCodes);
               }}
-            >
-              <SelectTrigger ref={field.ref} onBlur={field.onBlur} {...controlProps}>
-                <SelectValue placeholder={PROFILE_MESSAGES.selectPlaceholder} />
-              </SelectTrigger>
-              {selectOptions}
-            </Select>
+            />
           )}
         />
       ) : (
@@ -108,22 +99,21 @@ export function ProfileSelectField(props: ProfileSelectFieldProps) {
           name={props.name}
           label={props.label}
           required={props.required}
-          labelHint={props.labelHint}
+          showOptionalTag={false}
           render={({ field, controlProps }) => (
-            <Select<string>
-              value={field.value || null}
-              items={options}
+            <SelectSheet
+              {...controlProps}
+              ref={field.ref}
+              onBlur={field.onBlur}
               disabled={formState.isSubmitting}
+              title={props.label}
+              options={options}
+              value={field.value}
               onValueChange={(selectedCode) => {
-                field.onChange(selectedCode ?? "");
-                clearHiddenFields(selectedCode ?? "");
+                field.onChange(selectedCode);
+                clearHiddenFields(selectedCode);
               }}
-            >
-              <SelectTrigger ref={field.ref} onBlur={field.onBlur} {...controlProps}>
-                <SelectValue placeholder={PROFILE_MESSAGES.selectPlaceholder} />
-              </SelectTrigger>
-              {selectOptions}
-            </Select>
+            />
           )}
         />
       )}
