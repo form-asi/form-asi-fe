@@ -36,7 +36,7 @@ export function SurveyDetailContent({
             <time dateTime={survey.createdAt} className="text-caption-lg text-foreground-tertiary">
               {dayjs(survey.createdAt).format("YYYY.MM.DD")}
             </time>
-            <h1 className="text-title-lg font-semibold wrap-anywhere">{survey.title}</h1>
+            <h2 className="text-title-lg font-semibold wrap-anywhere">{survey.title}</h2>
           </div>
           <div className="flex flex-col gap-4 px-page-inset">
             <dl className="flex flex-col gap-2.5 text-body-md">

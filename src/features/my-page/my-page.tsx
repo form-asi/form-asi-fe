@@ -16,7 +16,6 @@ export function MyPage() {
   const currentUserQuery = useMe<MyPageSummary, Error>({ query: { select: parseMyPageSummary } });
   return (
     <div className="flex flex-col gap-5 p-page-inset pb-10">
-      <h1 className="text-title-md font-semibold">{MY_PAGE_MESSAGES.title}</h1>
       {currentUserQuery.isPending && <LoadingSpinner label={MY_PAGE_MESSAGES.loading} />}
       {currentUserQuery.isError && (
         <EmptyState

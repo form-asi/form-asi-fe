@@ -5,7 +5,6 @@ import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { MySurveyCard } from "@/features/my-survey/components/my-survey-card";
 import { MY_SURVEYS_MOCK } from "@/features/my-survey/mocks/my-surveys.mock";
-import { MY_SURVEY_MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { SURVEY_REGISTER_MESSAGES as REGISTER_MESSAGES } from "@/features/my-survey/register/survey-register-messages";
 import { ROUTES } from "@/lib/routes";
 
@@ -15,8 +14,7 @@ export function MySurvey() {
 
   return (
     <div className="flex flex-col gap-4 p-page-inset">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-title-md font-semibold">{MY_SURVEY_MESSAGES.title}</h1>
+      <div className="flex justify-end">
         <Button type="button" variant="outline" size="sm" onClick={handleStartSurveyRegister}>
           {REGISTER_MESSAGES.newSurvey}
         </Button>
