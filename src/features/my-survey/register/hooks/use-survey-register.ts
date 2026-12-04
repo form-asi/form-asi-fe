@@ -15,6 +15,7 @@ import {
   useProfileOptions,
 } from "@/api/generated/endpoints/user/user";
 import { parseProfileOptions } from "@/components/domain/profile-form/profile-options-schema";
+import { MY_SURVEYS_QUERY_KEY } from "@/features/my-survey/lib/my-survey-query-keys";
 import { useLeaveGuard } from "@/features/my-survey/register/hooks/use-leave-guard";
 import { toSurveyCreateRequest } from "@/features/my-survey/register/lib/survey-create-request";
 import { getHelpTimeCost } from "@/features/my-survey/register/lib/survey-help-time-cost";
@@ -115,6 +116,7 @@ export function useSurveyRegister() {
     await publishMutation.mutateAsync({ data: toSurveyCreateRequest(survey) });
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getMeQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: MY_SURVEYS_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: getMyHelpTimeQueryKey() }),
     ]);
     await leaveRegistration(ROUTES.mySurvey);

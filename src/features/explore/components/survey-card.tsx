@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { type ProfileOptions } from "@/components/domain/profile-form/profile-options-schema";
+import { SurveyRecruitmentProgress } from "@/components/domain/survey-recruitment-progress";
 import { Badge } from "@/components/ui/badge";
-import { SurveyRecruitmentProgress } from "@/features/explore/components/survey-recruitment-progress";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
 import { getSurveyTargetSummary } from "@/features/explore/lib/survey-target-summary";
 import { type ExploreSurvey } from "@/features/explore/mocks/explore-survey-types";

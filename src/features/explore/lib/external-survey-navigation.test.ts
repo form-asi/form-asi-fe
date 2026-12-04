@@ -49,7 +49,7 @@ test("저장소 차단·손상 시 자동 진입을 건너뜀", () => {
 });
 
 test("복귀 경로는 허용된 앱 탭만, 외부 설문은 HTTP(S)만 허용", () => {
-  for (const route of [ROUTES.home, ROUTES.explore, ROUTES.mySurvey])
+  for (const route of [ROUTES.home, ROUTES.explore, ROUTES.mySurvey, ROUTES.mySurveyResponded])
     expect(getCertificationReturnRoute(route)).toBe(route);
   for (const route of [null, "https://example.com", "//example.com", "/login"])
     expect(getCertificationReturnRoute(route)).toBe(ROUTES.explore);

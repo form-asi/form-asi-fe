@@ -35,8 +35,9 @@ export function consumeExternalSurveyReturn(surveyId: SurveyId) {
 
 export function getCertificationReturnRoute(returnTo: string | null) {
   return (
-    [ROUTES.home, ROUTES.explore, ROUTES.mySurvey].find((route) => route === returnTo) ??
-    ROUTES.explore
+    [ROUTES.home, ROUTES.explore, ROUTES.mySurvey, ROUTES.mySurveyResponded].find(
+      (route) => route === returnTo,
+    ) ?? ROUTES.explore
   );
 }
 

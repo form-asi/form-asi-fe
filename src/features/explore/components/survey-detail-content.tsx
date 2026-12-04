@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { type ProfileOptions } from "@/components/domain/profile-form/profile-options-schema";
+import { SurveyRecruitmentProgress } from "@/components/domain/survey-recruitment-progress";
 import { SurveyParticipationActions } from "@/features/explore/components/survey-participation-actions";
-import { SurveyRecruitmentProgress } from "@/features/explore/components/survey-recruitment-progress";
 import { SurveyTargetMismatch } from "@/features/explore/components/survey-target-mismatch";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
 import { getSurveyTargetSummary } from "@/features/explore/lib/survey-target-summary";
@@ -11,6 +11,7 @@ import {
 } from "@/features/explore/mocks/explore-survey-types";
 import dayjs from "@/lib/dayjs";
 import { formatHelpTime } from "@/lib/format-help-time";
+import { UI_MESSAGES } from "@/lib/ui-messages";
 
 export function SurveyDetailContent({
   survey,
@@ -59,7 +60,7 @@ export function SurveyDetailContent({
           aria-labelledby={recruitmentHeadingId}
         >
           <h2 id={recruitmentHeadingId} className="text-body-md font-medium">
-            {MESSAGES.participation}
+            {UI_MESSAGES.recruitment.title}
           </h2>
           <SurveyRecruitmentProgress
             targetRespondentCount={survey.targetRespondentCount}

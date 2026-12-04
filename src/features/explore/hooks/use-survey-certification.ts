@@ -16,6 +16,7 @@ import {
   type SurveyCertificationValues,
   surveyCertificationSchema,
 } from "@/features/explore/survey-certification-schema";
+import { MY_SURVEYS_QUERY_KEY } from "@/features/my-survey/lib/my-survey-query-keys";
 import { UI_MESSAGES } from "@/lib/ui-messages";
 
 export function useSurveyCertification(surveyId: SurveyId, returnRoute: string) {
@@ -45,6 +46,7 @@ export function useSurveyCertification(surveyId: SurveyId, returnRoute: string) 
       const result = await submitMutation.mutateAsync({ surveyId, ...submission });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getMeQueryKey() }),
+        queryClient.invalidateQueries({ queryKey: MY_SURVEYS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: getMyHelpTimeQueryKey() }),
         queryClient.invalidateQueries({ queryKey: EXPLORE_SURVEYS_QUERY_KEY }),
       ]);

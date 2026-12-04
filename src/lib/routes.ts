@@ -10,6 +10,8 @@ export const ROUTES = {
   surveyDetail: (surveyId: number) => `/explore/${surveyId}` as const,
   surveyCertify: (surveyId: number) => `/explore/${surveyId}/certify` as const,
   mySurvey: "/my-survey",
+  mySurveyResponded: "/my-survey?tab=responded",
+  receivedResponses: (surveyId: number) => `/my-survey/${surveyId}/responses` as const,
   surveyRegister: "/my-survey/new",
   myPage: "/my-page",
   helpTime: "/my-page/help-time",

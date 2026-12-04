@@ -9,6 +9,11 @@ export const UI_MESSAGES = {
   done: "완료",
   invalidField: "입력 내용을 확인해 주세요",
   notifications: "알림",
+  recruitment: {
+    title: "모집 현황",
+    answeringCount: (count: number) => `${count}명 참여중`,
+    targetCount: (count: number) => `/${count}명`,
+  },
   myHelpTime: "내 도움시간",
   helpTimeUnit: "분",
   retry: "다시 시도",
