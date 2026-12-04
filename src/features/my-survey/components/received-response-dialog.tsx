@@ -1,0 +1,99 @@
+import { Dialog } from "@base-ui/react/dialog";
+import dayjs from "dayjs";
+import CloseIcon from "@/assets/icons/close.svg";
+import SearchIcon from "@/assets/icons/search.svg";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ResponseScreenshot } from "@/features/my-survey/components/response-screenshot";
+import { getScreenshotUrl } from "@/features/my-survey/lib/screenshot-url";
+import { REPORT_STATUS, type ReceivedResponse } from "@/features/my-survey/mocks/my-survey-types";
+import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
+import { cn } from "@/lib/utils";
+
+export function ReceivedResponseDialog({
+  response,
+  onClose,
+}: {
+  response: ReceivedResponse;
+  onClose: () => void;
+}) {
+  const screenshotUrl = getScreenshotUrl(response.screenshotUrl);
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-overlay" />
+        <Dialog.Popup className="fixed top-1/2 left-app-center z-50 flex max-h-dialog-height w-dialog-width max-w-dialog -translate-1/2 flex-col gap-4 overflow-y-auto rounded-xl bg-popover p-5 outline-none">
+          <Dialog.Title className="sr-only">{MESSAGES.responseDetail}</Dialog.Title>
+          <Dialog.Description className="sr-only">
+            {response.nickname || MESSAGES.withdrawnRespondent}
+          </Dialog.Description>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-col gap-2 text-label-md">
+              <div className="flex flex-col items-start gap-1">
+                {response.isNew && (
+                  <Badge className="h-5.5 rounded-[--spacing(1)] bg-info-subtle px-1.5 text-label-sm font-normal text-info">
+                    {MESSAGES.newResponse}
+                  </Badge>
+                )}
+                <time className="text-foreground-tertiary" dateTime={response.completedAt}>
+                  {dayjs(response.completedAt).format("YYYY.MM.DD HH:mm")}
+                </time>
+              </div>
+              <p className="truncate">{response.nickname || MESSAGES.withdrawnRespondent}</p>
+            </div>
+            <Dialog.Close
+              render={<Button variant="ghost" size="icon-sm" />}
+              aria-label={MESSAGES.closeResponse}
+            >
+              <CloseIcon className="size-6" />
+            </Dialog.Close>
+          </div>
+          <div className="relative h-100 max-h-[55dvh] shrink-0">
+            <ResponseScreenshot
+              key={response.screenshotUrl}
+              screenshotUrl={response.screenshotUrl}
+              enlarged
+            />
+            {screenshotUrl && (
+              <a
+                href={screenshotUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({
+                    variant: "inverse",
+                    size: "sm",
+                    className: "absolute right-3 bottom-3 gap-1 rounded-full text-label-sm",
+                  }),
+                )}
+              >
+                <SearchIcon className="size-4" />
+                {MESSAGES.viewOriginal}
+              </a>
+            )}
+          </div>
+          {/* shortcut: 신고 버튼 동작은 M-30·S-51 구현 때 연결한다. */}
+          {response.report.kind !== REPORT_STATUS.UNAVAILABLE && (
+            <Button
+              variant="ghost"
+              className={
+                response.report.kind === REPORT_STATUS.AVAILABLE
+                  ? "text-destructive"
+                  : "text-foreground-secondary"
+              }
+            >
+              {response.report.kind === REPORT_STATUS.AVAILABLE
+                ? MESSAGES.reportResponse
+                : MESSAGES.reportHistory}
+            </Button>
+          )}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
