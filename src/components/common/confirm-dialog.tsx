@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef, useState } from "react";
+import { LoadingSpinner } from "@/components/common/loading-spinner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,9 +17,9 @@ type ConfirmDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description: string;
+  description: ReactNode;
   confirmLabel: ReactNode;
-  cancelLabel: string;
+  cancelLabel?: string;
   tone?: "primary" | "negative";
   dismissOnBackdrop?: boolean;
   onConfirm: () => void | Promise<void>;
@@ -44,6 +45,7 @@ function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [isPending, setIsPending] = useState(false);
   const confirmationInFlight = useRef(false);
+  const confirmButtonRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
   async function handleConfirm() {
@@ -68,13 +70,14 @@ function ConfirmDialog({
   );
   const confirmButton = (
     <AlertDialogAction
+      ref={confirmButtonRef}
       type="button"
       variant={tone === "negative" ? "negative" : "default"}
       size="lg"
       disabled={isPending}
       onClick={handleConfirm}
     >
-      {confirmLabel}
+      {isPending ? <LoadingSpinner label={title} className="p-0" /> : confirmLabel}
     </AlertDialogAction>
   );
 
@@ -90,7 +93,7 @@ function ConfirmDialog({
       }}
     >
       <AlertDialogContent
-        initialFocus={cancelButtonRef}
+        initialFocus={cancelLabel ? cancelButtonRef : confirmButtonRef}
         aria-busy={isPending}
         onBackdropClick={() => {
           if (dismissOnBackdrop && !confirmationInFlight.current) onOpenChange(false);
@@ -98,10 +101,10 @@ function ConfirmDialog({
       >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogDescription render={<div />}>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          {cancelButton}
+        <AlertDialogFooter className={cancelLabel ? undefined : "grid-cols-1"}>
+          {cancelLabel && cancelButton}
           {confirmButton}
         </AlertDialogFooter>
       </AlertDialogContent>

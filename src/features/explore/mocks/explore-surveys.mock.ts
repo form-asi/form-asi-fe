@@ -191,7 +191,7 @@ function saveMockSlot(surveyId: SurveyId, slot: MockSlot) {
   }
 }
 
-function getMockSlot(survey: ExploreSurveyDetail): MockSlot | undefined {
+function getMockSlot(survey: ExploreSurveyDetail, initialize = true): MockSlot | undefined {
   if (typeof window === "undefined") return undefined;
   try {
     const stored = slotSchema.safeParse(
@@ -203,7 +203,7 @@ function getMockSlot(survey: ExploreSurveyDetail): MockSlot | undefined {
   }
   const previousSlot = slotFallback.get(survey.surveyId);
   if (previousSlot) return previousSlot;
-  if (survey.participation.slotStatus === SURVEY_SLOT_STATUS.NONE) return undefined;
+  if (!initialize || survey.participation.slotStatus === SURVEY_SLOT_STATUS.NONE) return undefined;
   const slot: MockSlot = {
     slotId: `mock-slot-${survey.surveyId}`,
     expiresAt:
@@ -318,4 +318,22 @@ export async function submitCertificationMock({
   }
   saveMockSlot(surveyId, { ...slot, result: "confirmed" });
   return { kind: "confirmed", earnedMinutes: survey.durationMinutes };
+}
+
+// shortcut: S-30과 S-22의 mock 응답 상태를 공유한다. 응답 목록 API 연동 시 제거한다.
+export function getParticipationRecordsMock() {
+  return Object.values(SURVEY_DETAILS_MOCK).flatMap((survey) => {
+    const slot = getMockSlot(survey, false);
+    if (!slot) return [];
+    if (slot.result === "pending" && survey.participation.kind !== SURVEY_PARTICIPATION.AVAILABLE)
+      return [];
+    return [
+      {
+        surveyId: survey.surveyId,
+        title: survey.title,
+        result: slot.result,
+        earnedMinutes: survey.durationMinutes,
+      },
+    ];
+  });
 }

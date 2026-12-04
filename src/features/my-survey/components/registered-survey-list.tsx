@@ -1,0 +1,57 @@
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { EmptyState } from "@/components/common/empty-state";
+import { LoadingSpinner } from "@/components/common/loading-spinner";
+import { AddRespondentsSheet } from "@/features/my-survey/components/add-respondents-sheet";
+import { CloseSurveyDialog } from "@/features/my-survey/components/close-survey-dialog";
+import { RegisteredSurveyCard } from "@/features/my-survey/components/registered-survey-card";
+import { useRegisteredSurveys } from "@/features/my-survey/hooks/use-my-surveys";
+import { type SurveyId } from "@/features/my-survey/mocks/my-survey-types";
+import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
+import { ROUTES } from "@/lib/routes";
+import { UI_MESSAGES } from "@/lib/ui-messages";
+
+type RecruitmentDialog = { kind: "close" | "add"; surveyId: SurveyId } | null;
+export function RegisteredSurveyList() {
+  const router = useRouter();
+  const surveysQuery = useRegisteredSurveys();
+  const [dialog, setDialog] = useState<RecruitmentDialog>(null);
+  if (surveysQuery.isPending) return <LoadingSpinner label={MESSAGES.loading} />;
+  if (surveysQuery.isError)
+    return (
+      <EmptyState
+        title={UI_MESSAGES.emptyState.loadFailed.title}
+        description={surveysQuery.error.message}
+        action={{ label: UI_MESSAGES.retry, onClick: () => void surveysQuery.refetch() }}
+      />
+    );
+  if (!surveysQuery.data.length)
+    return (
+      <EmptyState
+        {...MESSAGES.registeredEmpty}
+        action={{ label: MESSAGES.newSurvey, onClick: () => router.push(ROUTES.surveyRegister) }}
+      />
+    );
+  const selectedSurvey = surveysQuery.data.find((survey) => survey.surveyId === dialog?.surveyId);
+  return (
+    <>
+      <ul className="flex flex-col gap-4">
+        {surveysQuery.data.map((survey) => (
+          <li key={survey.surveyId}>
+            <RegisteredSurveyCard
+              survey={survey}
+              onCloseSurvey={() => setDialog({ kind: "close", surveyId: survey.surveyId })}
+              onAddRespondents={() => setDialog({ kind: "add", surveyId: survey.surveyId })}
+            />
+          </li>
+        ))}
+      </ul>
+      {selectedSurvey && dialog?.kind === "close" && (
+        <CloseSurveyDialog survey={selectedSurvey} onClose={() => setDialog(null)} />
+      )}
+      {selectedSurvey && dialog?.kind === "add" && (
+        <AddRespondentsSheet survey={selectedSurvey} onClose={() => setDialog(null)} />
+      )}
+    </>
+  );
+}
