@@ -1,6 +1,7 @@
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
 import {
   SURVEY_PARTICIPATION,
+  SURVEY_SLOT_STATUS,
   type SurveyParticipation,
 } from "@/features/explore/mocks/explore-survey-types";
 
@@ -10,18 +11,26 @@ export function getParticipationActions(participation: SurveyParticipation) {
     case SURVEY_PARTICIPATION.AVAILABLE:
       return { canStart: true, canCertify: true, notice: null };
     case SURVEY_PARTICIPATION.NOT_TARGET:
-      return { canStart: false, canCertify: participation.hasActiveSlot, notice: null };
+      return {
+        canStart: false,
+        canCertify: participation.slotStatus === SURVEY_SLOT_STATUS.ACTIVE,
+        notice: null,
+      };
     case SURVEY_PARTICIPATION.ALREADY_ANSWERED:
       return { canStart: false, canCertify: false, notice: MESSAGES.alreadyAnswered };
     case SURVEY_PARTICIPATION.OWN_SURVEY:
       return { canStart: false, canCertify: false, notice: MESSAGES.ownSurvey };
     case SURVEY_PARTICIPATION.FULL:
       return {
-        canStart: participation.hasActiveSlot,
-        canCertify: participation.hasActiveSlot,
+        canStart: participation.slotStatus === SURVEY_SLOT_STATUS.ACTIVE,
+        canCertify: participation.slotStatus === SURVEY_SLOT_STATUS.ACTIVE,
         notice: MESSAGES.full,
       };
     case SURVEY_PARTICIPATION.CLOSED:
-      return { canStart: false, canCertify: participation.hasActiveSlot, notice: MESSAGES.closed };
+      return {
+        canStart: false,
+        canCertify: participation.slotStatus === SURVEY_SLOT_STATUS.ACTIVE,
+        notice: MESSAGES.closed,
+      };
   }
 }

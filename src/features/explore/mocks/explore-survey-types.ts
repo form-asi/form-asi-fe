@@ -19,6 +19,9 @@ export const SURVEY_PARTICIPATION = {
 
 export type TargetMismatch = { condition: string; label: string; profileValue: string };
 
+export const SURVEY_SLOT_STATUS = { NONE: "none", ACTIVE: "active", EXPIRED: "expired" } as const;
+export type SurveySlotStatus = (typeof SURVEY_SLOT_STATUS)[keyof typeof SURVEY_SLOT_STATUS];
+
 export type SurveyParticipation = (
   | { kind: typeof SURVEY_PARTICIPATION.AVAILABLE }
   | { kind: typeof SURVEY_PARTICIPATION.NOT_TARGET; mismatches: TargetMismatch[] }
@@ -26,7 +29,7 @@ export type SurveyParticipation = (
   | { kind: typeof SURVEY_PARTICIPATION.OWN_SURVEY }
   | { kind: typeof SURVEY_PARTICIPATION.FULL }
   | { kind: typeof SURVEY_PARTICIPATION.CLOSED }
-) & { hasActiveSlot: boolean };
+) & { slotStatus: SurveySlotStatus };
 
 export type ExploreSurvey = {
   surveyId: SurveyId;
