@@ -220,6 +220,8 @@ export const getUpdateMyProfileUrl = () => {
 /**
  * 온보딩을 완료한 회원이 닉네임과 프로필을 수정할 수 있습니다.
  * 필수 항목과 유지할 선택 항목을 함께 보내세요. 생략하거나 `null`로 보낸 선택 항목은 비워집니다.
+ * 프로필 선택지에서 고른 값은 `GET /api/v1/users/profile-options`에서 받은 `code`로 보냅니다.
+ * 예를 들어 성별에서 ‘여’를 골랐다면 `gender`에 `FEMALE`을 보냅니다.
  * 생년월일과 나이는 변경할 수 없습니다.
  * @summary 내 프로필 수정
  */
@@ -275,6 +277,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     /**
  * 온보딩을 완료한 회원이 닉네임과 프로필을 수정할 수 있습니다.
  * 필수 항목과 유지할 선택 항목을 함께 보내세요. 생략하거나 `null`로 보낸 선택 항목은 비워집니다.
+ * 프로필 선택지에서 고른 값은 `GET /api/v1/users/profile-options`에서 받은 `code`로 보냅니다.
+ * 예를 들어 성별에서 ‘여’를 골랐다면 `gender`에 `FEMALE`을 보냅니다.
  * 생년월일과 나이는 변경할 수 없습니다.
  * @summary 내 프로필 수정
  */
@@ -301,6 +305,7 @@ export const useUpdateMyProfile = <TError = BaseResponse,
  * 생년월일을 처음 입력한다면 양력 `YYYY-MM-DD` 형식으로 보내세요.
  *
  * - 분야는 하나 이상 선택하세요.
+ * - 프로필 선택지에서 고른 값은 `GET /api/v1/users/profile-options`에서 받은 `code`로 보냅니다.
  * - 직업·분야·가구 구성·결혼 여부에서 `OTHER`를 고르면 해당 기타 입력란도 채워주세요.
  * - 반려동물 종류는 예전에 키웠거나 지금 키우고 있을 때 선택할 수 있습니다.
  * @summary 온보딩 완료
@@ -359,6 +364,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * 생년월일을 처음 입력한다면 양력 `YYYY-MM-DD` 형식으로 보내세요.
  *
  * - 분야는 하나 이상 선택하세요.
+ * - 프로필 선택지에서 고른 값은 `GET /api/v1/users/profile-options`에서 받은 `code`로 보냅니다.
  * - 직업·분야·가구 구성·결혼 여부에서 `OTHER`를 고르면 해당 기타 입력란도 채워주세요.
  * - 반려동물 종류는 예전에 키웠거나 지금 키우고 있을 때 선택할 수 있습니다.
  * @summary 온보딩 완료

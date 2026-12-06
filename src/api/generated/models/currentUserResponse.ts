@@ -11,11 +11,27 @@
  */
 import type { CurrentUserResponseStatus } from './currentUserResponseStatus';
 
+/**
+ * 로그인한 사용자의 기본 정보, 도움 시간과 알림 설정
+ */
 export interface CurrentUserResponse {
+  /** 사용자 ID */
   userId?: string;
+  /** 닉네임입니다. 등록 전에는 null입니다. */
   nickname?: string;
+  /** 만 나이입니다. 생년월일이 없으면 null입니다. */
   age?: number;
+  /**
+     * 계정 상태입니다. PENDING이면 온보딩이 필요합니다.
+     *
+     * - `PENDING` 온보딩 대기
+     * - `ACTIVE` 활성
+     * - `SUSPENDED` 정지
+     * - `WITHDRAWN` 탈퇴
+     */
   status?: CurrentUserResponseStatus;
+  /** 현재 도움 시간 잔액(분) */
   helpTimeMinutes?: number;
+  /** 전체 알림 수신 설정 */
   notificationEnabled?: boolean;
 }

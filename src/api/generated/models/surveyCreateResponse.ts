@@ -11,9 +11,16 @@
  */
 import type { SurveyCreateResponseStatus } from './surveyCreateResponseStatus';
 
+/**
+ * 설문 등록과 도움 시간 예치 결과
+ */
 export interface SurveyCreateResponse {
+  /** 등록된 설문 ID */
   surveyId?: number;
+  /** 등록 직후 모집 상태 */
   status?: SurveyCreateResponseStatus;
+  /** 설문 보관 계정으로 이동한 도움 시간(분) */
   chargedMinutes?: number;
+  /** 등록 후 내 도움 시간 잔액(분) */
   balanceAfter?: number;
 }

@@ -10,6 +10,15 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 설문 방식 코드
+ *
+ * - `MULTIPLE_CHOICE` 객관식
+ * - `OPEN_ENDED` 주관식·장문
+ * - `PARTICIPATORY` 참여형
+ * - `EXPERIMENT_OR_TASK` 실험·과제 수행형
+ * - `OTHER` 기타. `methodOther`에 내용을 입력합니다.
+ */
 export type SurveyCreateRequestMethod = typeof SurveyCreateRequestMethod[keyof typeof SurveyCreateRequestMethod];
 
 

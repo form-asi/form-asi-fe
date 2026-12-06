@@ -8,9 +8,7 @@ export const MY_SURVEY_MESSAGES = {
   receivedResponses: "받은 응답",
   earlyClose: "조기 마감",
   completed: "모집 완료",
-  closed: "마감",
-  statusLabels: { recruiting: "모집중", completed: "모집완료", closed: "마감" },
-  closedShortfall: (count: number) => `목표보다 ${count}명 모자란 채로 마감했어요`,
+  statusLabels: { recruiting: "모집중", completed: "모집완료", closed: "모집완료" },
   closeTitle: "설문을 마감할까요?",
   refundNotice: (count: number, minutes: number) =>
     `채워지지 않은 ${count}명의 도움 시간 ${minutes}분이 반환돼요.`,

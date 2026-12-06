@@ -31,7 +31,8 @@ test("등록 상태별 마감 버튼은 서버 상태만 따른다", () => {
   });
   expect(getRecruitmentPresentation(RECRUITMENT_STATUS.CLOSED)).toMatchObject({
     canClose: false,
-    label: "마감",
+    label: "모집완료",
+    closeLabel: "모집 완료",
   });
 });
 test("미인정 필터에는 마감과 회수만 포함", () => {

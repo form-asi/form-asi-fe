@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 직업 코드
+ */
 export type UserProfileResponseOccupation = typeof UserProfileResponseOccupation[keyof typeof UserProfileResponseOccupation];
 
 

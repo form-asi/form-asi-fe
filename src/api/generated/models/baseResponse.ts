@@ -11,8 +11,14 @@
  */
 import type { ErrorResponse } from './errorResponse';
 
+/**
+ * 공통 API 응답
+ */
 export interface BaseResponse {
+  /** 요청 처리 성공 여부 */
   success?: boolean;
+  /** 성공 응답의 데이터입니다. 데이터가 없거나 요청이 실패하면 null입니다. */
   data?: unknown;
+  /** 실패 응답의 오류 정보입니다. 성공하면 null입니다. */
   error?: ErrorResponse;
 }

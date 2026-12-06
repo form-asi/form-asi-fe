@@ -11,6 +11,8 @@
  */
 
 export interface Choice {
+  /** 프로필 저장 요청에 사용할 값 */
   code?: string;
+  /** 사용자에게 표시할 이름 */
   label?: string;
 }

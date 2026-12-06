@@ -6,22 +6,21 @@ import {
 } from "@/features/my-survey/mocks/my-survey-types";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 
+const completedPresentation = {
+  badgeClass: "bg-secondary text-foreground-secondary",
+  canClose: false,
+  closeLabel: MESSAGES.completed,
+} as const;
+
+// 최신 디자인은 목표 달성·기간 종료·조기 마감을 모두 "모집완료" 하나로 보여 준다.
 const recruitmentPresentation = {
   [RECRUITMENT_STATUS.RECRUITING]: {
     badgeClass: "bg-info-subtle text-info",
     canClose: true,
     closeLabel: MESSAGES.earlyClose,
   },
-  [RECRUITMENT_STATUS.COMPLETED]: {
-    badgeClass: "bg-secondary text-foreground-secondary",
-    canClose: false,
-    closeLabel: MESSAGES.completed,
-  },
-  [RECRUITMENT_STATUS.CLOSED]: {
-    badgeClass: "bg-secondary text-foreground-secondary",
-    canClose: false,
-    closeLabel: MESSAGES.closed,
-  },
+  [RECRUITMENT_STATUS.COMPLETED]: completedPresentation,
+  [RECRUITMENT_STATUS.CLOSED]: completedPresentation,
 } as const;
 export function getRecruitmentPresentation(status: RegisteredSurvey["status"]) {
   return { ...recruitmentPresentation[status], label: MESSAGES.statusLabels[status] };

@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 운전면허 보유 상태 코드
+ */
 export type UserProfileResponseDriverLicense = typeof UserProfileResponseDriverLicense[keyof typeof UserProfileResponseDriverLicense];
 
 

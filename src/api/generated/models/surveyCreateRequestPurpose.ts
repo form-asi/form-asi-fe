@@ -10,6 +10,15 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 설문 목적 코드
+ *
+ * - `SCHOOL_ASSIGNMENT` 학교 과제
+ * - `ACADEMIC_RESEARCH` 학위·학술 연구
+ * - `CONTEST_ACTIVITY_OR_CAREER` 공모전·대외활동·취업 준비
+ * - `STARTUP_MARKET_OR_CONSUMER_RESEARCH` 창업·시장·소비자 조사
+ * - `OTHER` 기타. `purposeOther`에 내용을 입력합니다.
+ */
 export type SurveyCreateRequestPurpose = typeof SurveyCreateRequestPurpose[keyof typeof SurveyCreateRequestPurpose];
 
 

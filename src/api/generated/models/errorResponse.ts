@@ -11,8 +11,14 @@
  */
 import type { ValidationError } from './validationError';
 
+/**
+ * API 요청 실패 정보
+ */
 export interface ErrorResponse {
+  /** 오류 코드 */
   code?: string;
+  /** 오류 안내 메시지 */
   message?: string;
+  /** 필드별 검증 오류입니다. 해당 사항이 없으면 빈 배열입니다. */
   errors?: ValidationError[];
 }

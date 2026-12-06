@@ -11,6 +11,8 @@
  */
 
 export interface ValidationError {
+  /** 검증에 실패한 요청 필드 */
   field?: string;
+  /** 필드별 오류 안내 */
   message?: string;
 }

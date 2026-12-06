@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 가구원 수 코드
+ */
 export type UserProfileResponseHouseholdSize = typeof UserProfileResponseHouseholdSize[keyof typeof UserProfileResponseHouseholdSize];
 
 

@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 거주 지역 코드
+ */
 export type UserProfileResponseRegion = typeof UserProfileResponseRegion[keyof typeof UserProfileResponseRegion];
 
 

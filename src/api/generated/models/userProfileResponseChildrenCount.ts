@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 자녀 수 코드
+ */
 export type UserProfileResponseChildrenCount = typeof UserProfileResponseChildrenCount[keyof typeof UserProfileResponseChildrenCount];
 
 

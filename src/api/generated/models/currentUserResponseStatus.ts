@@ -10,6 +10,14 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 계정 상태입니다. PENDING이면 온보딩이 필요합니다.
+ *
+ * - `PENDING` 온보딩 대기
+ * - `ACTIVE` 활성
+ * - `SUSPENDED` 정지
+ * - `WITHDRAWN` 탈퇴
+ */
 export type CurrentUserResponseStatus = typeof CurrentUserResponseStatus[keyof typeof CurrentUserResponseStatus];
 
 

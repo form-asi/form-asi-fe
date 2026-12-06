@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 반려동물 양육 경험 코드
+ */
 export type UserProfileResponsePetExperience = typeof UserProfileResponsePetExperience[keyof typeof UserProfileResponsePetExperience];
 
 

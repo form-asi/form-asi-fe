@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 가구 구성 코드
+ */
 export type UserProfileResponseHouseholdComposition = typeof UserProfileResponseHouseholdComposition[keyof typeof UserProfileResponseHouseholdComposition];
 
 
