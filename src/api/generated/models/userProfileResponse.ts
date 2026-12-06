@@ -21,22 +21,42 @@ import type { UserProfileResponsePetExperience } from './userProfileResponsePetE
 import type { UserProfileResponsePetsItem } from './userProfileResponsePetsItem';
 import type { UserProfileResponseRegion } from './userProfileResponseRegion';
 
+/**
+ * 저장된 내 프로필입니다. 입력하지 않은 선택 항목은 null이며, 비어 있는 목록은 빈 배열입니다.
+ */
 export interface UserProfileResponse {
+  /** 닉네임 */
   nickname?: string;
+  /** 만 나이 */
   age?: number;
+  /** 성별 코드 */
   gender?: UserProfileResponseGender;
+  /** 직업 코드 */
   occupation?: UserProfileResponseOccupation;
+  /** 직업의 기타 직접 입력값 */
   occupationOther?: string;
+  /** 선택한 분야 코드 목록 */
   fields?: UserProfileResponseFieldsItem[];
+  /** 분야의 기타 직접 입력값 */
   fieldOther?: string;
+  /** 거주 지역 코드 */
   region?: UserProfileResponseRegion;
+  /** 가구 구성 코드 */
   householdComposition?: UserProfileResponseHouseholdComposition;
+  /** 가구 구성의 기타 직접 입력값 */
   householdCompositionOther?: string;
+  /** 가구원 수 코드 */
   householdSize?: UserProfileResponseHouseholdSize;
+  /** 혼인 상태 코드 */
   maritalStatus?: UserProfileResponseMaritalStatus;
+  /** 혼인 상태의 기타 직접 입력값 */
   maritalStatusOther?: string;
+  /** 자녀 수 코드 */
   childrenCount?: UserProfileResponseChildrenCount;
+  /** 반려동물 양육 경험 코드 */
   petExperience?: UserProfileResponsePetExperience;
+  /** 선택한 반려동물 종류 코드 목록 */
   pets?: UserProfileResponsePetsItem[];
+  /** 운전면허 보유 상태 코드 */
   driverLicense?: UserProfileResponseDriverLicense;
 }

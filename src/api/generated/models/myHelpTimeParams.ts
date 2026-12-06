@@ -12,6 +12,12 @@
 import type { MyHelpTimeFilter } from './myHelpTimeFilter';
 
 export type MyHelpTimeParams = {
-  /** 전체, 적립, 차감 */
+  /**
+   * URL의 `filter`에 아래 코드값을 보냅니다.
+   *
+   * - `ALL` 전체 (기본값)
+   * - `EARNED` 적립
+   * - `SPENT` 차감
+   */
   filter?: MyHelpTimeFilter;
 };

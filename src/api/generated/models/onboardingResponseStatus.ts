@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 온보딩 완료 후 계정 상태
+ */
 export type OnboardingResponseStatus = typeof OnboardingResponseStatus[keyof typeof OnboardingResponseStatus];
 
 

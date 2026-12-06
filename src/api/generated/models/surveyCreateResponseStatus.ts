@@ -10,10 +10,14 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 등록 직후 모집 상태
+ */
 export type SurveyCreateResponseStatus = typeof SurveyCreateResponseStatus[keyof typeof SurveyCreateResponseStatus];
 
 
 export const SurveyCreateResponseStatus = {
   OPEN: 'OPEN',
+  GOAL_REACHED: 'GOAL_REACHED',
   CLOSED: 'CLOSED',
 } as const;

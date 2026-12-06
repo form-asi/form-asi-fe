@@ -11,8 +11,14 @@
  */
 import type { OnboardingResponseStatus } from './onboardingResponseStatus';
 
+/**
+ * 온보딩 완료 결과
+ */
 export interface OnboardingResponse {
+  /** 사용자 ID */
   userId?: string;
+  /** 등록된 닉네임 */
   nickname?: string;
+  /** 온보딩 완료 후 계정 상태 */
   status?: OnboardingResponseStatus;
 }

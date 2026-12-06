@@ -10,6 +10,10 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 저장된 알림 수신 설정
+ */
 export interface NotificationSettingsResponse {
+  /** 전체 알림 수신 활성화 여부 */
   notificationEnabled?: boolean;
 }

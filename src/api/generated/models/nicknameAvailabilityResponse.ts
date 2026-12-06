@@ -10,6 +10,10 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 닉네임 사용 가능 여부 확인 결과
+ */
 export interface NicknameAvailabilityResponse {
+  /** 요청한 닉네임을 사용할 수 있는지 여부 */
   available?: boolean;
 }

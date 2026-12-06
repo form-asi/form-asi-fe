@@ -10,6 +10,10 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * API 요청에 사용할 액세스 토큰
+ */
 export interface AccessTokenResponse {
+  /** Authorization 헤더에 Bearer 방식으로 보낼 JWT */
   accessToken?: string;
 }

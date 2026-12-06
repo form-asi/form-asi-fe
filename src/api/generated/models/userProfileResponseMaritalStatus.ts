@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 혼인 상태 코드
+ */
 export type UserProfileResponseMaritalStatus = typeof UserProfileResponseMaritalStatus[keyof typeof UserProfileResponseMaritalStatus];
 
 

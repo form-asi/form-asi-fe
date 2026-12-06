@@ -10,4 +10,14 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 대상 조건의 항목 코드와 선택지 코드 배열을 보냅니다.
+ * 배열에는 `GET /api/v1/users/profile-options`의 해당 항목에서 받은 `code`를 넣습니다.
+ *
+ * - `GENDER` 성별, `OCCUPATION` 직업, `FIELD` 분야, `REGION` 거주 지역
+ * - `HOUSEHOLD_COMPOSITION` 가구 구성, `HOUSEHOLD_SIZE` 가구원 수
+ * - `MARITAL_STATUS` 혼인 상태, `CHILDREN_COUNT` 자녀 수
+ * - `PET_EXPERIENCE` 반려동물 양육 경험, `PET_TYPE` 반려동물 종류
+ * - `DRIVER_LICENSE` 운전면허 보유 상태
+ */
 export type SurveyCreateRequestTargetConditions = {[key: string]: string[]};

@@ -11,16 +11,30 @@
  */
 import type { Choice } from './choice';
 
+/**
+ * 프로필 입력에 사용할 항목별 선택지 목록
+ */
 export interface ProfileOptionsResponse {
+  /** 성별 선택지 */
   genders?: Choice[];
+  /** 직업 선택지 */
   occupations?: Choice[];
+  /** 분야 선택지 */
   fields?: Choice[];
+  /** 거주 지역 선택지 */
   regions?: Choice[];
+  /** 가구 구성 선택지 */
   householdCompositions?: Choice[];
+  /** 가구원 수 선택지 */
   householdSizes?: Choice[];
+  /** 혼인 상태 선택지 */
   maritalStatuses?: Choice[];
+  /** 자녀 수 선택지 */
   childrenCounts?: Choice[];
+  /** 반려동물 양육 경험 선택지 */
   petExperiences?: Choice[];
+  /** 반려동물 종류 선택지 */
   petTypes?: Choice[];
+  /** 운전면허 보유 상태 선택지 */
   driverLicenses?: Choice[];
 }

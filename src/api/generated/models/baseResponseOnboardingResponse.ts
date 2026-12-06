@@ -12,8 +12,14 @@
 import type { ErrorResponse } from './errorResponse';
 import type { OnboardingResponse } from './onboardingResponse';
 
+/**
+ * 공통 API 응답
+ */
 export interface BaseResponseOnboardingResponse {
+  /** 요청 처리 성공 여부 */
   success?: boolean;
+  /** 성공 응답의 데이터입니다. 데이터가 없거나 요청이 실패하면 null입니다. */
   data?: OnboardingResponse;
+  /** 실패 응답의 오류 정보입니다. 성공하면 null입니다. */
   error?: ErrorResponse;
 }

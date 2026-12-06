@@ -10,6 +10,9 @@
  * OpenAPI spec version: v1
  */
 
+/**
+ * 성별 코드
+ */
 export type UserProfileResponseGender = typeof UserProfileResponseGender[keyof typeof UserProfileResponseGender];
 
 

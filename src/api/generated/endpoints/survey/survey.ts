@@ -10,18 +10,46 @@
  * OpenAPI spec version: v1
  */
 import {
-  useMutation
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  BaseResponseListMyRegisteredSurveyResponse,
+  BaseResponseListMySurveyResponse,
+  BaseResponseReceivedSurveyResponsesResponse,
+  BaseResponseReportDetailResponse,
+  BaseResponseReportSubmitResponse,
+  BaseResponseSurveyCloseResponse,
   BaseResponseSurveyCreateResponse,
-  SurveyCreateRequest
+  BaseResponseSurveyDetailResponse,
+  BaseResponseSurveyScreenshotAccessResponse,
+  BaseResponseSurveyScreenshotUploadResponse,
+  BaseResponseSurveyStartResponse,
+  BaseResponseSurveySubmitResponse,
+  BaseResponseSurveyTargetIncreaseQuoteResponse,
+  BaseResponseSurveyTargetIncreaseResponse,
+  MySurveyResponsesParams,
+  QuoteTargetIncreaseParams,
+  ReportSubmitRequest,
+  SurveyCreateRequest,
+  SurveyScreenshotUploadRequest,
+  SurveySubmitRequest,
+  SurveyTargetIncreaseRequest
 } from '../../models';
 
 import { fetcher } from '../../../fetcher';
@@ -51,6 +79,21 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 export const getRegisterUrl = () => {
 
 
@@ -60,10 +103,9 @@ export const getRegisterUrl = () => {
 }
 
 /**
- * 활성 회원이 설문을 바로 공개합니다. 필요한 도움 시간은 소요 시간과 목표 인원의 곱이며,
- * 유효한 가입 혜택 시간부터 차감됩니다.
- *
- * 목적과 방식은 각각 하나씩 선택하고 `OTHER`를 선택한 항목의 직접 입력을 채워주세요.
+ * 등록하면 설문이 바로 공개됩니다. 소요 시간과 목표 인원을 곱한 만큼 도움 시간을 차감하며,
+ * 가입 혜택 시간부터 사용합니다.
+ * 목적이나 방식에서 `OTHER`를 선택하면 해당 내용을 직접 입력해야 합니다.
  * @summary 설문 공개 등록
  */
 export const register = async (surveyCreateRequest: SurveyCreateRequest, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyCreateResponse> => {
@@ -116,10 +158,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RegisterMutationVariables = {data: SurveyCreateRequest}
 
     /**
- * 활성 회원이 설문을 바로 공개합니다. 필요한 도움 시간은 소요 시간과 목표 인원의 곱이며,
- * 유효한 가입 혜택 시간부터 차감됩니다.
- *
- * 목적과 방식은 각각 하나씩 선택하고 `OTHER`를 선택한 항목의 직접 입력을 채워주세요.
+ * 등록하면 설문이 바로 공개됩니다. 소요 시간과 목표 인원을 곱한 만큼 도움 시간을 차감하며,
+ * 가입 혜택 시간부터 사용합니다.
+ * 목적이나 방식에서 `OTHER`를 선택하면 해당 내용을 직접 입력해야 합니다.
  * @summary 설문 공개 등록
  */
 export const useRegister = <TError = BaseResponseSurveyCreateResponse,
@@ -132,3 +173,1451 @@ export const useRegister = <TError = BaseResponseSurveyCreateResponse,
       > => {
       return useMutation(getRegisterMutationOptions(options), queryClient);
     }
+    export const getQuoteTargetIncreaseUrl = (surveyId: number,
+    params: QuoteTargetIncreaseParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/surveys/${surveyId}/target-increases?${stringifiedParams}` : `/api/v1/surveys/${surveyId}/target-increases`
+}
+
+/**
+ * 추가할 인원을 보내면 변경 후 전체 목표와 필요·사용 가능·부족 도움 시간을 계산합니다.
+ * 조기 마감한 설문은 만료된 슬롯의 반환과 남은 보관 시간을 반영합니다. 조회는 잔액을 변경하지 않습니다.
+ * @summary 목표 인원 추가에 필요한 도움 시간 조회
+ */
+export const quoteTargetIncrease = async (surveyId: number,
+    params: QuoteTargetIncreaseParams, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyTargetIncreaseQuoteResponse> => {
+
+  return fetcher<BaseResponseSurveyTargetIncreaseQuoteResponse>(getQuoteTargetIncreaseUrl(surveyId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getQuoteTargetIncreaseQueryKey = (surveyId: number,
+    params?: QuoteTargetIncreaseParams,) => {
+    return [
+    `/api/v1/surveys/${surveyId}/target-increases`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getQuoteTargetIncreaseQueryOptions = <TData = Awaited<ReturnType<typeof quoteTargetIncrease>>, TError = BaseResponseSurveyTargetIncreaseQuoteResponse>(surveyId: number,
+    params: QuoteTargetIncreaseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quoteTargetIncrease>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getQuoteTargetIncreaseQueryKey(surveyId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof quoteTargetIncrease>>> = ({ signal }) => quoteTargetIncrease(surveyId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: surveyId !== null && surveyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof quoteTargetIncrease>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type QuoteTargetIncreaseQueryResult = NonNullable<Awaited<ReturnType<typeof quoteTargetIncrease>>>
+export type QuoteTargetIncreaseQueryError = BaseResponseSurveyTargetIncreaseQuoteResponse
+
+
+/**
+ * 추가할 인원을 보내면 변경 후 전체 목표와 필요·사용 가능·부족 도움 시간을 계산합니다.
+ * 조기 마감한 설문은 만료된 슬롯의 반환과 남은 보관 시간을 반영합니다. 조회는 잔액을 변경하지 않습니다.
+ * @summary 목표 인원 추가에 필요한 도움 시간 조회
+ */
+export function useQuoteTargetIncrease<TData = Awaited<ReturnType<typeof quoteTargetIncrease>>, TError = BaseResponseSurveyTargetIncreaseQuoteResponse>(
+ surveyId: number,
+    params: QuoteTargetIncreaseParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof quoteTargetIncrease>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof quoteTargetIncrease>>,
+          TError,
+          Awaited<ReturnType<typeof quoteTargetIncrease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 추가할 인원을 보내면 변경 후 전체 목표와 필요·사용 가능·부족 도움 시간을 계산합니다.
+ * 조기 마감한 설문은 만료된 슬롯의 반환과 남은 보관 시간을 반영합니다. 조회는 잔액을 변경하지 않습니다.
+ * @summary 목표 인원 추가에 필요한 도움 시간 조회
+ */
+export function useQuoteTargetIncrease<TData = Awaited<ReturnType<typeof quoteTargetIncrease>>, TError = BaseResponseSurveyTargetIncreaseQuoteResponse>(
+ surveyId: number,
+    params: QuoteTargetIncreaseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quoteTargetIncrease>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof quoteTargetIncrease>>,
+          TError,
+          Awaited<ReturnType<typeof quoteTargetIncrease>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 추가할 인원을 보내면 변경 후 전체 목표와 필요·사용 가능·부족 도움 시간을 계산합니다.
+ * 조기 마감한 설문은 만료된 슬롯의 반환과 남은 보관 시간을 반영합니다. 조회는 잔액을 변경하지 않습니다.
+ * @summary 목표 인원 추가에 필요한 도움 시간 조회
+ */
+export function useQuoteTargetIncrease<TData = Awaited<ReturnType<typeof quoteTargetIncrease>>, TError = BaseResponseSurveyTargetIncreaseQuoteResponse>(
+ surveyId: number,
+    params: QuoteTargetIncreaseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quoteTargetIncrease>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 추가할 인원을 보내면 변경 후 전체 목표와 필요·사용 가능·부족 도움 시간을 계산합니다.
+ * 조기 마감한 설문은 만료된 슬롯의 반환과 남은 보관 시간을 반영합니다. 조회는 잔액을 변경하지 않습니다.
+ * @summary 목표 인원 추가에 필요한 도움 시간 조회
+ */
+export function useQuoteTargetIncrease<TData = Awaited<ReturnType<typeof quoteTargetIncrease>>, TError = BaseResponseSurveyTargetIncreaseQuoteResponse>(
+ surveyId: number,
+    params: QuoteTargetIncreaseParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quoteTargetIncrease>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getQuoteTargetIncreaseQueryOptions(surveyId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getIncreaseTargetUrl = (surveyId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/target-increases`
+}
+
+/**
+ * `additionalCount`를 기존 목표 인원에 더하고 필요한 도움 시간을 예치합니다.
+ * 목표 달성 또는 조기 마감 설문은 다시 모집합니다.
+ * 미리보기의 `currentStatus`, `currentTargetCount`, `requiredMinutes`를 각각
+ * `expectedStatus`, `expectedTargetCount`, `expectedRequiredMinutes`로 보냅니다.
+ * 모집 상태, 기존 목표 인원 또는 필요 시간이 바뀌면 미리보기를 다시 조회해야 합니다.
+ * @summary 내 설문의 목표 인원 추가
+ */
+export const increaseTarget = async (surveyId: number,
+    surveyTargetIncreaseRequest: SurveyTargetIncreaseRequest, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyTargetIncreaseResponse> => {
+
+  return fetcher<BaseResponseSurveyTargetIncreaseResponse>(getIncreaseTargetUrl(surveyId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(surveyTargetIncreaseRequest)
+  }
+);}
+
+
+
+
+
+export const getIncreaseTargetMutationKey = () => ['increaseTarget'] as const;
+
+export const getIncreaseTargetMutationOptions = <TError = BaseResponseSurveyTargetIncreaseResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof increaseTarget>>, TError,IncreaseTargetMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof increaseTarget>>, TError,IncreaseTargetMutationVariables, TContext> => {
+
+const mutationKey = getIncreaseTargetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof increaseTarget>>, IncreaseTargetMutationVariables> = (props) => {
+          const {surveyId,data} = props ?? {};
+
+          return  increaseTarget(surveyId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IncreaseTargetMutationResult = NonNullable<Awaited<ReturnType<typeof increaseTarget>>>
+    export type IncreaseTargetMutationBody = SurveyTargetIncreaseRequest
+    export type IncreaseTargetMutationError = BaseResponseSurveyTargetIncreaseResponse
+    export type IncreaseTargetMutationVariables = {surveyId: number;data: SurveyTargetIncreaseRequest}
+
+    /**
+ * `additionalCount`를 기존 목표 인원에 더하고 필요한 도움 시간을 예치합니다.
+ * 목표 달성 또는 조기 마감 설문은 다시 모집합니다.
+ * 미리보기의 `currentStatus`, `currentTargetCount`, `requiredMinutes`를 각각
+ * `expectedStatus`, `expectedTargetCount`, `expectedRequiredMinutes`로 보냅니다.
+ * 모집 상태, 기존 목표 인원 또는 필요 시간이 바뀌면 미리보기를 다시 조회해야 합니다.
+ * @summary 내 설문의 목표 인원 추가
+ */
+export const useIncreaseTarget = <TError = BaseResponseSurveyTargetIncreaseResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof increaseTarget>>, TError,IncreaseTargetMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof increaseTarget>>,
+        TError,
+        IncreaseTargetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIncreaseTargetMutationOptions(options), queryClient);
+    }
+    export const getCreateScreenshotUploadUrl = (surveyId: number,
+    responseId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/${responseId}/uploads`
+}
+
+/**
+ * 내 응답에 올릴 인증샷의 S3 URL을 발급합니다. URL은 5분간 유효합니다.
+ * JPG 또는 PNG 한 장을 최대 10MB(10,485,760바이트)까지 올릴 수 있습니다.
+ * `uploadUrl`로 PUT 요청을 보낼 때 `headers`를 그대로 넣고 본문에는 파일을 담습니다.
+ * 업로드가 끝나면 `objectKey`로 인증을 제출합니다.
+ * @summary 인증샷 업로드 URL 발급
+ */
+export const createScreenshotUpload = async (surveyId: number,
+    responseId: number,
+    surveyScreenshotUploadRequest: SurveyScreenshotUploadRequest, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyScreenshotUploadResponse> => {
+
+  return fetcher<BaseResponseSurveyScreenshotUploadResponse>(getCreateScreenshotUploadUrl(surveyId,responseId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(surveyScreenshotUploadRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateScreenshotUploadMutationKey = () => ['createScreenshotUpload'] as const;
+
+export const getCreateScreenshotUploadMutationOptions = <TError = BaseResponseSurveyScreenshotUploadResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createScreenshotUpload>>, TError,CreateScreenshotUploadMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof createScreenshotUpload>>, TError,CreateScreenshotUploadMutationVariables, TContext> => {
+
+const mutationKey = getCreateScreenshotUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createScreenshotUpload>>, CreateScreenshotUploadMutationVariables> = (props) => {
+          const {surveyId,responseId,data} = props ?? {};
+
+          return  createScreenshotUpload(surveyId,responseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateScreenshotUploadMutationResult = NonNullable<Awaited<ReturnType<typeof createScreenshotUpload>>>
+    export type CreateScreenshotUploadMutationBody = SurveyScreenshotUploadRequest
+    export type CreateScreenshotUploadMutationError = BaseResponseSurveyScreenshotUploadResponse
+    export type CreateScreenshotUploadMutationVariables = {surveyId: number;responseId: number;data: SurveyScreenshotUploadRequest}
+
+    /**
+ * 내 응답에 올릴 인증샷의 S3 URL을 발급합니다. URL은 5분간 유효합니다.
+ * JPG 또는 PNG 한 장을 최대 10MB(10,485,760바이트)까지 올릴 수 있습니다.
+ * `uploadUrl`로 PUT 요청을 보낼 때 `headers`를 그대로 넣고 본문에는 파일을 담습니다.
+ * 업로드가 끝나면 `objectKey`로 인증을 제출합니다.
+ * @summary 인증샷 업로드 URL 발급
+ */
+export const useCreateScreenshotUpload = <TError = BaseResponseSurveyScreenshotUploadResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createScreenshotUpload>>, TError,CreateScreenshotUploadMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createScreenshotUpload>>,
+        TError,
+        CreateScreenshotUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateScreenshotUploadMutationOptions(options), queryClient);
+    }
+    export const getSubmitUrl = (surveyId: number,
+    responseId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/${responseId}/submit`
+}
+
+/**
+ * 인증샷 키와 체감 소요 시간을 제출합니다. 응답이 확정되면 도움 시간이 바로 적립됩니다.
+ * 모집 중에 슬롯이 만료됐다면 빈자리가 있어야 인정됩니다.
+ * 조기 마감 후에는 마감 전에 확보했고 제출 시점에도 유효한 슬롯만 인정됩니다.
+ * 같은 응답을 다시 제출하면 기존 인증 결과와 현재 잔액을 반환합니다.
+ * @summary 응답 인증 제출
+ */
+export const submit = async (surveyId: number,
+    responseId: number,
+    surveySubmitRequest: SurveySubmitRequest, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveySubmitResponse> => {
+
+  return fetcher<BaseResponseSurveySubmitResponse>(getSubmitUrl(surveyId,responseId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(surveySubmitRequest)
+  }
+);}
+
+
+
+
+
+export const getSubmitMutationKey = () => ['submit'] as const;
+
+export const getSubmitMutationOptions = <TError = BaseResponseSurveySubmitResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submit>>, TError,SubmitMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof submit>>, TError,SubmitMutationVariables, TContext> => {
+
+const mutationKey = getSubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submit>>, SubmitMutationVariables> = (props) => {
+          const {surveyId,responseId,data} = props ?? {};
+
+          return  submit(surveyId,responseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitMutationResult = NonNullable<Awaited<ReturnType<typeof submit>>>
+    export type SubmitMutationBody = SurveySubmitRequest
+    export type SubmitMutationError = BaseResponseSurveySubmitResponse
+    export type SubmitMutationVariables = {surveyId: number;responseId: number;data: SurveySubmitRequest}
+
+    /**
+ * 인증샷 키와 체감 소요 시간을 제출합니다. 응답이 확정되면 도움 시간이 바로 적립됩니다.
+ * 모집 중에 슬롯이 만료됐다면 빈자리가 있어야 인정됩니다.
+ * 조기 마감 후에는 마감 전에 확보했고 제출 시점에도 유효한 슬롯만 인정됩니다.
+ * 같은 응답을 다시 제출하면 기존 인증 결과와 현재 잔액을 반환합니다.
+ * @summary 응답 인증 제출
+ */
+export const useSubmit = <TError = BaseResponseSurveySubmitResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submit>>, TError,SubmitMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submit>>,
+        TError,
+        SubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitMutationOptions(options), queryClient);
+    }
+    export const getReportDetailUrl = (surveyId: number,
+    responseId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/${responseId}/report`
+}
+
+/**
+ * 설문 등록자가 자신이 접수한 신고의 사유, 처리 상태, 첨부한 증거 이미지를 조회합니다.
+ * 신고 기한이 지나도 내역을 열 수 있습니다. 증거 이미지 조회 URL은 발급 후 5분간 유효합니다.
+ * @summary 받은 응답의 신고 내역 조회
+ */
+export const reportDetail = async (surveyId: number,
+    responseId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseReportDetailResponse> => {
+
+  return fetcher<BaseResponseReportDetailResponse>(getReportDetailUrl(surveyId,responseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReportDetailQueryKey = (surveyId: number,
+    responseId: number,) => {
+    return [
+    `/api/v1/surveys/${surveyId}/responses/${responseId}/report`
+    ] as const;
+    }
+
+
+export const getReportDetailQueryOptions = <TData = Awaited<ReturnType<typeof reportDetail>>, TError = BaseResponseReportDetailResponse>(surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportDetail>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReportDetailQueryKey(surveyId,responseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reportDetail>>> = ({ signal }) => reportDetail(surveyId,responseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: surveyId !== null && surveyId !== undefined && responseId !== null && responseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reportDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportDetailQueryResult = NonNullable<Awaited<ReturnType<typeof reportDetail>>>
+export type ReportDetailQueryError = BaseResponseReportDetailResponse
+
+
+/**
+ * 설문 등록자가 자신이 접수한 신고의 사유, 처리 상태, 첨부한 증거 이미지를 조회합니다.
+ * 신고 기한이 지나도 내역을 열 수 있습니다. 증거 이미지 조회 URL은 발급 후 5분간 유효합니다.
+ * @summary 받은 응답의 신고 내역 조회
+ */
+export function useReportDetail<TData = Awaited<ReturnType<typeof reportDetail>>, TError = BaseResponseReportDetailResponse>(
+ surveyId: number,
+    responseId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportDetail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportDetail>>,
+          TError,
+          Awaited<ReturnType<typeof reportDetail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자가 자신이 접수한 신고의 사유, 처리 상태, 첨부한 증거 이미지를 조회합니다.
+ * 신고 기한이 지나도 내역을 열 수 있습니다. 증거 이미지 조회 URL은 발급 후 5분간 유효합니다.
+ * @summary 받은 응답의 신고 내역 조회
+ */
+export function useReportDetail<TData = Awaited<ReturnType<typeof reportDetail>>, TError = BaseResponseReportDetailResponse>(
+ surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportDetail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportDetail>>,
+          TError,
+          Awaited<ReturnType<typeof reportDetail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자가 자신이 접수한 신고의 사유, 처리 상태, 첨부한 증거 이미지를 조회합니다.
+ * 신고 기한이 지나도 내역을 열 수 있습니다. 증거 이미지 조회 URL은 발급 후 5분간 유효합니다.
+ * @summary 받은 응답의 신고 내역 조회
+ */
+export function useReportDetail<TData = Awaited<ReturnType<typeof reportDetail>>, TError = BaseResponseReportDetailResponse>(
+ surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportDetail>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자가 자신이 접수한 신고의 사유, 처리 상태, 첨부한 증거 이미지를 조회합니다.
+ * 신고 기한이 지나도 내역을 열 수 있습니다. 증거 이미지 조회 URL은 발급 후 5분간 유효합니다.
+ * @summary 받은 응답의 신고 내역 조회
+ */
+export function useReportDetail<TData = Awaited<ReturnType<typeof reportDetail>>, TError = BaseResponseReportDetailResponse>(
+ surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportDetail>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReportDetailQueryOptions(surveyId,responseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSubmitReportUrl = (surveyId: number,
+    responseId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/${responseId}/report`
+}
+
+/**
+ * 사유와 업로드를 마친 증거 이미지 키를 제출하면 확인 대기 상태로 접수합니다.
+ * @summary 받은 응답 신고 접수
+ */
+export const submitReport = async (surveyId: number,
+    responseId: number,
+    reportSubmitRequest: ReportSubmitRequest, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseReportSubmitResponse> => {
+
+  return fetcher<BaseResponseReportSubmitResponse>(getSubmitReportUrl(surveyId,responseId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reportSubmitRequest)
+  }
+);}
+
+
+
+
+
+export const getSubmitReportMutationKey = () => ['submitReport'] as const;
+
+export const getSubmitReportMutationOptions = <TError = BaseResponseReportSubmitResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitReport>>, TError,SubmitReportMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitReport>>, TError,SubmitReportMutationVariables, TContext> => {
+
+const mutationKey = getSubmitReportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitReport>>, SubmitReportMutationVariables> = (props) => {
+          const {surveyId,responseId,data} = props ?? {};
+
+          return  submitReport(surveyId,responseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitReportMutationResult = NonNullable<Awaited<ReturnType<typeof submitReport>>>
+    export type SubmitReportMutationBody = ReportSubmitRequest
+    export type SubmitReportMutationError = BaseResponseReportSubmitResponse
+    export type SubmitReportMutationVariables = {surveyId: number;responseId: number;data: ReportSubmitRequest}
+
+    /**
+ * 사유와 업로드를 마친 증거 이미지 키를 제출하면 확인 대기 상태로 접수합니다.
+ * @summary 받은 응답 신고 접수
+ */
+export const useSubmitReport = <TError = BaseResponseReportSubmitResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitReport>>, TError,SubmitReportMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitReport>>,
+        TError,
+        SubmitReportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitReportMutationOptions(options), queryClient);
+    }
+    export const getCreateReportEvidenceUploadUrl = (surveyId: number,
+    responseId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/${responseId}/report/uploads`
+}
+
+/**
+ * 확정 응답 제출 후 7일 이내에 신고 증거 이미지 한 장을 업로드할 URL을 발급합니다.
+ * @summary 신고 증거 이미지 업로드 URL 발급
+ */
+export const createReportEvidenceUpload = async (surveyId: number,
+    responseId: number,
+    surveyScreenshotUploadRequest: SurveyScreenshotUploadRequest, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyScreenshotUploadResponse> => {
+
+  return fetcher<BaseResponseSurveyScreenshotUploadResponse>(getCreateReportEvidenceUploadUrl(surveyId,responseId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(surveyScreenshotUploadRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateReportEvidenceUploadMutationKey = () => ['createReportEvidenceUpload'] as const;
+
+export const getCreateReportEvidenceUploadMutationOptions = <TError = BaseResponseSurveyScreenshotUploadResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReportEvidenceUpload>>, TError,CreateReportEvidenceUploadMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReportEvidenceUpload>>, TError,CreateReportEvidenceUploadMutationVariables, TContext> => {
+
+const mutationKey = getCreateReportEvidenceUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReportEvidenceUpload>>, CreateReportEvidenceUploadMutationVariables> = (props) => {
+          const {surveyId,responseId,data} = props ?? {};
+
+          return  createReportEvidenceUpload(surveyId,responseId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReportEvidenceUploadMutationResult = NonNullable<Awaited<ReturnType<typeof createReportEvidenceUpload>>>
+    export type CreateReportEvidenceUploadMutationBody = SurveyScreenshotUploadRequest
+    export type CreateReportEvidenceUploadMutationError = BaseResponseSurveyScreenshotUploadResponse
+    export type CreateReportEvidenceUploadMutationVariables = {surveyId: number;responseId: number;data: SurveyScreenshotUploadRequest}
+
+    /**
+ * 확정 응답 제출 후 7일 이내에 신고 증거 이미지 한 장을 업로드할 URL을 발급합니다.
+ * @summary 신고 증거 이미지 업로드 URL 발급
+ */
+export const useCreateReportEvidenceUpload = <TError = BaseResponseSurveyScreenshotUploadResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReportEvidenceUpload>>, TError,CreateReportEvidenceUploadMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createReportEvidenceUpload>>,
+        TError,
+        CreateReportEvidenceUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateReportEvidenceUploadMutationOptions(options), queryClient);
+    }
+    export const getStartUrl = (surveyId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/start`
+}
+
+/**
+ * 응답 자리를 확보하고 외부 설문 링크를 반환합니다. 유효한 자리가 있으면 기존 슬롯을 그대로 사용합니다.
+ * 오늘 적립한 시간과 유효한 진행 중 슬롯의 소요 시간 합계가 200분 이상이면 새로 시작할 수 없습니다.
+ * 하루 기준은 한국 시간 자정입니다.
+ * @summary 설문 시작하기
+ */
+export const start = async (surveyId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyStartResponse> => {
+
+  return fetcher<BaseResponseSurveyStartResponse>(getStartUrl(surveyId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartMutationKey = () => ['start'] as const;
+
+export const getStartMutationOptions = <TError = BaseResponseSurveyStartResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof start>>, TError,StartMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof start>>, TError,StartMutationVariables, TContext> => {
+
+const mutationKey = getStartMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof start>>, StartMutationVariables> = (props) => {
+          const {surveyId} = props ?? {};
+
+          return  start(surveyId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartMutationResult = NonNullable<Awaited<ReturnType<typeof start>>>
+
+    export type StartMutationError = BaseResponseSurveyStartResponse
+    export type StartMutationVariables = {surveyId: number}
+
+    /**
+ * 응답 자리를 확보하고 외부 설문 링크를 반환합니다. 유효한 자리가 있으면 기존 슬롯을 그대로 사용합니다.
+ * 오늘 적립한 시간과 유효한 진행 중 슬롯의 소요 시간 합계가 200분 이상이면 새로 시작할 수 없습니다.
+ * 하루 기준은 한국 시간 자정입니다.
+ * @summary 설문 시작하기
+ */
+export const useStart = <TError = BaseResponseSurveyStartResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof start>>, TError,StartMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof start>>,
+        TError,
+        StartMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartMutationOptions(options), queryClient);
+    }
+    export const getCloseUrl = (surveyId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/close`
+}
+
+/**
+ * 모집을 종료하고 빈자리 몫의 시간은 즉시 반환합니다. 이미 시작한 유효 슬롯은 만료 전까지 제출할 수 있습니다.
+ * 마감 후 제출 없이 만료된 슬롯의 시간은 자동 반환됩니다.
+ * @summary 내 설문 조기 마감
+ */
+export const close = async (surveyId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyCloseResponse> => {
+
+  return fetcher<BaseResponseSurveyCloseResponse>(getCloseUrl(surveyId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCloseMutationKey = () => ['close'] as const;
+
+export const getCloseMutationOptions = <TError = BaseResponseSurveyCloseResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof close>>, TError,CloseMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof close>>, TError,CloseMutationVariables, TContext> => {
+
+const mutationKey = getCloseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof close>>, CloseMutationVariables> = (props) => {
+          const {surveyId} = props ?? {};
+
+          return  close(surveyId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CloseMutationResult = NonNullable<Awaited<ReturnType<typeof close>>>
+
+    export type CloseMutationError = BaseResponseSurveyCloseResponse
+    export type CloseMutationVariables = {surveyId: number}
+
+    /**
+ * 모집을 종료하고 빈자리 몫의 시간은 즉시 반환합니다. 이미 시작한 유효 슬롯은 만료 전까지 제출할 수 있습니다.
+ * 마감 후 제출 없이 만료된 슬롯의 시간은 자동 반환됩니다.
+ * @summary 내 설문 조기 마감
+ */
+export const useClose = <TError = BaseResponseSurveyCloseResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof close>>, TError,CloseMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof close>>,
+        TError,
+        CloseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCloseMutationOptions(options), queryClient);
+    }
+    export const getDetailUrl = (surveyId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}`
+}
+
+/**
+ * 설문 정보와 모집 현황, 내 참여 상태를 조회합니다.
+ * 시작·인증 버튼은 `startAction.enabled`와 `certificationAction.enabled`로 활성 여부를 판단합니다.
+ * 인증 버튼의 사유가 `START_REQUIRED`이면 “설문을 먼저 시작해 주세요” 안내만 표시합니다.
+ * @summary 설문 상세 조회
+ */
+export const detail = async (surveyId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyDetailResponse> => {
+
+  return fetcher<BaseResponseSurveyDetailResponse>(getDetailUrl(surveyId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDetailQueryKey = (surveyId: number,) => {
+    return [
+    `/api/v1/surveys/${surveyId}`
+    ] as const;
+    }
+
+
+export const getDetailQueryOptions = <TData = Awaited<ReturnType<typeof detail>>, TError = BaseResponseSurveyDetailResponse>(surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof detail>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDetailQueryKey(surveyId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof detail>>> = ({ signal }) => detail(surveyId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: surveyId !== null && surveyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof detail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DetailQueryResult = NonNullable<Awaited<ReturnType<typeof detail>>>
+export type DetailQueryError = BaseResponseSurveyDetailResponse
+
+
+/**
+ * 설문 정보와 모집 현황, 내 참여 상태를 조회합니다.
+ * 시작·인증 버튼은 `startAction.enabled`와 `certificationAction.enabled`로 활성 여부를 판단합니다.
+ * 인증 버튼의 사유가 `START_REQUIRED`이면 “설문을 먼저 시작해 주세요” 안내만 표시합니다.
+ * @summary 설문 상세 조회
+ */
+export function useDetail<TData = Awaited<ReturnType<typeof detail>>, TError = BaseResponseSurveyDetailResponse>(
+ surveyId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof detail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof detail>>,
+          TError,
+          Awaited<ReturnType<typeof detail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 정보와 모집 현황, 내 참여 상태를 조회합니다.
+ * 시작·인증 버튼은 `startAction.enabled`와 `certificationAction.enabled`로 활성 여부를 판단합니다.
+ * 인증 버튼의 사유가 `START_REQUIRED`이면 “설문을 먼저 시작해 주세요” 안내만 표시합니다.
+ * @summary 설문 상세 조회
+ */
+export function useDetail<TData = Awaited<ReturnType<typeof detail>>, TError = BaseResponseSurveyDetailResponse>(
+ surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof detail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof detail>>,
+          TError,
+          Awaited<ReturnType<typeof detail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 정보와 모집 현황, 내 참여 상태를 조회합니다.
+ * 시작·인증 버튼은 `startAction.enabled`와 `certificationAction.enabled`로 활성 여부를 판단합니다.
+ * 인증 버튼의 사유가 `START_REQUIRED`이면 “설문을 먼저 시작해 주세요” 안내만 표시합니다.
+ * @summary 설문 상세 조회
+ */
+export function useDetail<TData = Awaited<ReturnType<typeof detail>>, TError = BaseResponseSurveyDetailResponse>(
+ surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof detail>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 정보와 모집 현황, 내 참여 상태를 조회합니다.
+ * 시작·인증 버튼은 `startAction.enabled`와 `certificationAction.enabled`로 활성 여부를 판단합니다.
+ * 인증 버튼의 사유가 `START_REQUIRED`이면 “설문을 먼저 시작해 주세요” 안내만 표시합니다.
+ * @summary 설문 상세 조회
+ */
+export function useDetail<TData = Awaited<ReturnType<typeof detail>>, TError = BaseResponseSurveyDetailResponse>(
+ surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof detail>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDetailQueryOptions(surveyId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getReceivedResponsesUrl = (surveyId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses`
+}
+
+/**
+ * 설문 등록자가 모집 현황과 확정 응답을 제출 최신순으로 조회합니다.
+ * 이전 목록에서 확인한 최신 응답보다 나중에 제출된 응답은 `newResponse`가 true입니다.
+ * 첫 조회에서는 모든 응답이 신규입니다. 목록에 포함된 최신 응답의 제출 시각을 확인 기준으로 저장합니다.
+ * `screenshotUrl`은 응답 카드의 인증 이미지 미리보기에 쓸 수 있고 최대 5분간 유효합니다.
+ * `reportId`가 있으면 신고 내역을 열 수 있고, `canReport`가 true이면 새 신고를 접수할 수 있습니다.
+ * @summary 내 설문이 받은 응답 조회
+ */
+export const receivedResponses = async (surveyId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseReceivedSurveyResponsesResponse> => {
+
+  return fetcher<BaseResponseReceivedSurveyResponsesResponse>(getReceivedResponsesUrl(surveyId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReceivedResponsesQueryKey = (surveyId: number,) => {
+    return [
+    `/api/v1/surveys/${surveyId}/responses`
+    ] as const;
+    }
+
+
+export const getReceivedResponsesQueryOptions = <TData = Awaited<ReturnType<typeof receivedResponses>>, TError = BaseResponseReceivedSurveyResponsesResponse>(surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReceivedResponsesQueryKey(surveyId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof receivedResponses>>> = ({ signal }) => receivedResponses(surveyId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: surveyId !== null && surveyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof receivedResponses>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReceivedResponsesQueryResult = NonNullable<Awaited<ReturnType<typeof receivedResponses>>>
+export type ReceivedResponsesQueryError = BaseResponseReceivedSurveyResponsesResponse
+
+
+/**
+ * 설문 등록자가 모집 현황과 확정 응답을 제출 최신순으로 조회합니다.
+ * 이전 목록에서 확인한 최신 응답보다 나중에 제출된 응답은 `newResponse`가 true입니다.
+ * 첫 조회에서는 모든 응답이 신규입니다. 목록에 포함된 최신 응답의 제출 시각을 확인 기준으로 저장합니다.
+ * `screenshotUrl`은 응답 카드의 인증 이미지 미리보기에 쓸 수 있고 최대 5분간 유효합니다.
+ * `reportId`가 있으면 신고 내역을 열 수 있고, `canReport`가 true이면 새 신고를 접수할 수 있습니다.
+ * @summary 내 설문이 받은 응답 조회
+ */
+export function useReceivedResponses<TData = Awaited<ReturnType<typeof receivedResponses>>, TError = BaseResponseReceivedSurveyResponsesResponse>(
+ surveyId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponses>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof receivedResponses>>,
+          TError,
+          Awaited<ReturnType<typeof receivedResponses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자가 모집 현황과 확정 응답을 제출 최신순으로 조회합니다.
+ * 이전 목록에서 확인한 최신 응답보다 나중에 제출된 응답은 `newResponse`가 true입니다.
+ * 첫 조회에서는 모든 응답이 신규입니다. 목록에 포함된 최신 응답의 제출 시각을 확인 기준으로 저장합니다.
+ * `screenshotUrl`은 응답 카드의 인증 이미지 미리보기에 쓸 수 있고 최대 5분간 유효합니다.
+ * `reportId`가 있으면 신고 내역을 열 수 있고, `canReport`가 true이면 새 신고를 접수할 수 있습니다.
+ * @summary 내 설문이 받은 응답 조회
+ */
+export function useReceivedResponses<TData = Awaited<ReturnType<typeof receivedResponses>>, TError = BaseResponseReceivedSurveyResponsesResponse>(
+ surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponses>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof receivedResponses>>,
+          TError,
+          Awaited<ReturnType<typeof receivedResponses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자가 모집 현황과 확정 응답을 제출 최신순으로 조회합니다.
+ * 이전 목록에서 확인한 최신 응답보다 나중에 제출된 응답은 `newResponse`가 true입니다.
+ * 첫 조회에서는 모든 응답이 신규입니다. 목록에 포함된 최신 응답의 제출 시각을 확인 기준으로 저장합니다.
+ * `screenshotUrl`은 응답 카드의 인증 이미지 미리보기에 쓸 수 있고 최대 5분간 유효합니다.
+ * `reportId`가 있으면 신고 내역을 열 수 있고, `canReport`가 true이면 새 신고를 접수할 수 있습니다.
+ * @summary 내 설문이 받은 응답 조회
+ */
+export function useReceivedResponses<TData = Awaited<ReturnType<typeof receivedResponses>>, TError = BaseResponseReceivedSurveyResponsesResponse>(
+ surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자가 모집 현황과 확정 응답을 제출 최신순으로 조회합니다.
+ * 이전 목록에서 확인한 최신 응답보다 나중에 제출된 응답은 `newResponse`가 true입니다.
+ * 첫 조회에서는 모든 응답이 신규입니다. 목록에 포함된 최신 응답의 제출 시각을 확인 기준으로 저장합니다.
+ * `screenshotUrl`은 응답 카드의 인증 이미지 미리보기에 쓸 수 있고 최대 5분간 유효합니다.
+ * `reportId`가 있으면 신고 내역을 열 수 있고, `canReport`가 true이면 새 신고를 접수할 수 있습니다.
+ * @summary 내 설문이 받은 응답 조회
+ */
+export function useReceivedResponses<TData = Awaited<ReturnType<typeof receivedResponses>>, TError = BaseResponseReceivedSurveyResponsesResponse>(
+ surveyId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReceivedResponsesQueryOptions(surveyId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getReceivedResponseScreenshotUrl = (surveyId: number,
+    responseId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/responses/${responseId}/screenshot`
+}
+
+/**
+ * 설문 등록자에게 확정 응답의 인증 이미지를 표시하거나 다운로드할 GET URL을 발급합니다.
+ * URL은 최대 5분간 유효합니다. 제출 후 30일이 지나면 새 URL을 발급하지 않습니다.
+ * @summary 받은 응답의 인증 이미지 조회·저장 URL 발급
+ */
+export const receivedResponseScreenshot = async (surveyId: number,
+    responseId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseSurveyScreenshotAccessResponse> => {
+
+  return fetcher<BaseResponseSurveyScreenshotAccessResponse>(getReceivedResponseScreenshotUrl(surveyId,responseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReceivedResponseScreenshotQueryKey = (surveyId: number,
+    responseId: number,) => {
+    return [
+    `/api/v1/surveys/${surveyId}/responses/${responseId}/screenshot`
+    ] as const;
+    }
+
+
+export const getReceivedResponseScreenshotQueryOptions = <TData = Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError = BaseResponseSurveyScreenshotAccessResponse>(surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReceivedResponseScreenshotQueryKey(surveyId,responseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof receivedResponseScreenshot>>> = ({ signal }) => receivedResponseScreenshot(surveyId,responseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: surveyId !== null && surveyId !== undefined && responseId !== null && responseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReceivedResponseScreenshotQueryResult = NonNullable<Awaited<ReturnType<typeof receivedResponseScreenshot>>>
+export type ReceivedResponseScreenshotQueryError = BaseResponseSurveyScreenshotAccessResponse
+
+
+/**
+ * 설문 등록자에게 확정 응답의 인증 이미지를 표시하거나 다운로드할 GET URL을 발급합니다.
+ * URL은 최대 5분간 유효합니다. 제출 후 30일이 지나면 새 URL을 발급하지 않습니다.
+ * @summary 받은 응답의 인증 이미지 조회·저장 URL 발급
+ */
+export function useReceivedResponseScreenshot<TData = Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError = BaseResponseSurveyScreenshotAccessResponse>(
+ surveyId: number,
+    responseId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof receivedResponseScreenshot>>,
+          TError,
+          Awaited<ReturnType<typeof receivedResponseScreenshot>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자에게 확정 응답의 인증 이미지를 표시하거나 다운로드할 GET URL을 발급합니다.
+ * URL은 최대 5분간 유효합니다. 제출 후 30일이 지나면 새 URL을 발급하지 않습니다.
+ * @summary 받은 응답의 인증 이미지 조회·저장 URL 발급
+ */
+export function useReceivedResponseScreenshot<TData = Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError = BaseResponseSurveyScreenshotAccessResponse>(
+ surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof receivedResponseScreenshot>>,
+          TError,
+          Awaited<ReturnType<typeof receivedResponseScreenshot>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자에게 확정 응답의 인증 이미지를 표시하거나 다운로드할 GET URL을 발급합니다.
+ * URL은 최대 5분간 유효합니다. 제출 후 30일이 지나면 새 URL을 발급하지 않습니다.
+ * @summary 받은 응답의 인증 이미지 조회·저장 URL 발급
+ */
+export function useReceivedResponseScreenshot<TData = Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError = BaseResponseSurveyScreenshotAccessResponse>(
+ surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문 등록자에게 확정 응답의 인증 이미지를 표시하거나 다운로드할 GET URL을 발급합니다.
+ * URL은 최대 5분간 유효합니다. 제출 후 30일이 지나면 새 URL을 발급하지 않습니다.
+ * @summary 받은 응답의 인증 이미지 조회·저장 URL 발급
+ */
+export function useReceivedResponseScreenshot<TData = Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError = BaseResponseSurveyScreenshotAccessResponse>(
+ surveyId: number,
+    responseId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receivedResponseScreenshot>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReceivedResponseScreenshotQueryOptions(surveyId,responseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getMyRegisteredSurveysUrl = () => {
+
+
+
+
+  return `/api/v1/surveys/me`
+}
+
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export const myRegisteredSurveys = async ( options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseListMyRegisteredSurveyResponse> => {
+
+  return fetcher<BaseResponseListMyRegisteredSurveyResponse>(getMyRegisteredSurveysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMyRegisteredSurveysQueryKey = () => {
+    return [
+    `/api/v1/surveys/me`
+    ] as const;
+    }
+
+
+export const getMyRegisteredSurveysQueryOptions = <TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMyRegisteredSurveysQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof myRegisteredSurveys>>> = ({ signal }) => myRegisteredSurveys({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MyRegisteredSurveysQueryResult = NonNullable<Awaited<ReturnType<typeof myRegisteredSurveys>>>
+export type MyRegisteredSurveysQueryError = BaseResponseListMyRegisteredSurveyResponse
+
+
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof myRegisteredSurveys>>,
+          TError,
+          Awaited<ReturnType<typeof myRegisteredSurveys>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof myRegisteredSurveys>>,
+          TError,
+          Awaited<ReturnType<typeof myRegisteredSurveys>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMyRegisteredSurveysQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getMySurveyResponsesUrl = (params?: MySurveyResponsesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/surveys/me/responses?${stringifiedParams}` : `/api/v1/surveys/me/responses`
+}
+
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export const mySurveyResponses = async (params?: MySurveyResponsesParams, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseListMySurveyResponse> => {
+
+  return fetcher<BaseResponseListMySurveyResponse>(getMySurveyResponsesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMySurveyResponsesQueryKey = (params?: MySurveyResponsesParams,) => {
+    return [
+    `/api/v1/surveys/me/responses`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMySurveyResponsesQueryOptions = <TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMySurveyResponsesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof mySurveyResponses>>> = ({ signal }) => mySurveyResponses(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MySurveyResponsesQueryResult = NonNullable<Awaited<ReturnType<typeof mySurveyResponses>>>
+export type MySurveyResponsesQueryError = BaseResponseListMySurveyResponse
+
+
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+ params: undefined |  MySurveyResponsesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mySurveyResponses>>,
+          TError,
+          Awaited<ReturnType<typeof mySurveyResponses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+ params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mySurveyResponses>>,
+          TError,
+          Awaited<ReturnType<typeof mySurveyResponses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+ params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+ params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMySurveyResponsesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
