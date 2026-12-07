@@ -10,18 +10,23 @@
  * OpenAPI spec version: v1
  */
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -29,6 +34,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BaseResponseCursorSliceResponseSurveyExploreItemResponse,
   BaseResponseListMyRegisteredSurveyResponse,
   BaseResponseListMySurveyResponse,
   BaseResponseReceivedSurveyResponsesResponse,
@@ -43,6 +49,7 @@ import type {
   BaseResponseSurveySubmitResponse,
   BaseResponseSurveyTargetIncreaseQuoteResponse,
   BaseResponseSurveyTargetIncreaseResponse,
+  ExploreParams,
   MySurveyResponsesParams,
   QuoteTargetIncreaseParams,
   ReportSubmitRequest,
@@ -93,6 +100,256 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getExploreUrl = (params?: ExploreParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/surveys?${stringifiedParams}` : `/api/v1/surveys`
+}
+
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export const explore = async (params?: ExploreParams, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseCursorSliceResponseSurveyExploreItemResponse> => {
+
+  return fetcher<BaseResponseCursorSliceResponseSurveyExploreItemResponse>(getExploreUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExploreInfiniteQueryKey = (params?: ExploreParams,) => {
+    return [
+    'infinite', `/api/v1/surveys`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+export const getExploreQueryKey = (params?: ExploreParams,) => {
+    return [
+    `/api/v1/surveys`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExploreInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof explore>>, ExploreParams['cursor']>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(params?: ExploreParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData, QueryKey, ExploreParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExploreInfiniteQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof explore>>, QueryKey, ExploreParams['cursor']> = ({ signal, pageParam }) => explore({...params, 'cursor': pageParam ?? params?.['cursor']}, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData, QueryKey, ExploreParams['cursor']> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ExploreInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof explore>>>
+export type ExploreInfiniteQueryError = BaseResponseCursorSliceResponseSurveyExploreItemResponse
+
+
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExploreInfinite<TData = InfiniteData<Awaited<ReturnType<typeof explore>>, ExploreParams['cursor']>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params: undefined |  ExploreParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData, QueryKey, ExploreParams['cursor']>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof explore>>,
+          TError,
+          Awaited<ReturnType<typeof explore>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExploreInfinite<TData = InfiniteData<Awaited<ReturnType<typeof explore>>, ExploreParams['cursor']>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params?: ExploreParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData, QueryKey, ExploreParams['cursor']>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof explore>>,
+          TError,
+          Awaited<ReturnType<typeof explore>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExploreInfinite<TData = InfiniteData<Awaited<ReturnType<typeof explore>>, ExploreParams['cursor']>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params?: ExploreParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData, QueryKey, ExploreParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExploreInfinite<TData = InfiniteData<Awaited<ReturnType<typeof explore>>, ExploreParams['cursor']>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params?: ExploreParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData, QueryKey, ExploreParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getExploreInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getExploreQueryOptions = <TData = Awaited<ReturnType<typeof explore>>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(params?: ExploreParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExploreQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof explore>>> = ({ signal }) => explore(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ExploreQueryResult = NonNullable<Awaited<ReturnType<typeof explore>>>
+export type ExploreQueryError = BaseResponseCursorSliceResponseSurveyExploreItemResponse
+
+
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExplore<TData = Awaited<ReturnType<typeof explore>>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params: undefined |  ExploreParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof explore>>,
+          TError,
+          Awaited<ReturnType<typeof explore>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExplore<TData = Awaited<ReturnType<typeof explore>>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params?: ExploreParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof explore>>,
+          TError,
+          Awaited<ReturnType<typeof explore>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExplore<TData = Awaited<ReturnType<typeof explore>>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params?: ExploreParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 모집 중인 설문을 조회합니다. 기본 정렬은 최신 등록순이며, 진행 중인 슬롯으로 자리가 잠시 꽉 찬 설문도 포함합니다.
+ * 다음 페이지는 같은 필터와 정렬에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 필터나 정렬을 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 대상 제외 필터는 요청당 후보를 최대 500개 판정합니다. 상한 이후에 조회할 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 전체 설문 목록 조회
+ */
+export function useExplore<TData = Awaited<ReturnType<typeof explore>>, TError = BaseResponseCursorSliceResponseSurveyExploreItemResponse>(
+ params?: ExploreParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof explore>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getExploreQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getRegisterUrl = () => {
 

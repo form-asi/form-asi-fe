@@ -2,6 +2,7 @@ export const EXPLORE_MESSAGES = {
   title: "전체 설문",
   detailTitle: "설문 상세",
   loadingList: "설문 목록을 불러오고 있어요",
+  loadMore: "더 보기",
   loadingDetail: "설문 상세를 불러오고 있어요",
   rewardBadge: "보상 있음",
   reciprocalBadge: "내 설문에 답해준 분",

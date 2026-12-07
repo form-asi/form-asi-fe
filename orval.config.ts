@@ -24,6 +24,9 @@ export default defineConfig({
       httpClient: "fetch",
       clean: true,
       override: {
+        operations: {
+          explore: { query: { useInfinite: true, useInfiniteQueryParam: "cursor" } },
+        },
         // 응답 본문(BaseResponse)만 돌려받고 HTTP 오류는 fetcher가 ApiError로 던진다
         fetch: { includeHttpResponseReturnType: false },
         mutator: {

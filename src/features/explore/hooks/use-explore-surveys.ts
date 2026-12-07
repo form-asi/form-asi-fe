@@ -1,18 +1,29 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { explore, useExploreInfinite } from "@/api/generated/endpoints/survey/survey";
 import { useProfileOptions } from "@/api/generated/endpoints/user/user";
 import {
   type ProfileOptions,
   parseProfileOptions,
 } from "@/components/domain/profile-form/profile-options-schema";
-import { EXPLORE_SURVEYS_QUERY_KEY } from "@/features/explore/lib/survey-query-keys";
-import { getExploreSurveysMock } from "@/features/explore/mocks/explore-surveys.mock";
+import { type ExploreSurveyData, parseExplorePage } from "@/features/explore/lib/explore-surveys";
 
 export function useExploreSurveys() {
-  const surveysQuery = useQuery({
-    queryKey: EXPLORE_SURVEYS_QUERY_KEY,
-    queryFn: getExploreSurveysMock,
+  const surveysQuery = useExploreInfinite<ExploreSurveyData[], Error>(undefined, {
+    query: {
+      initialPageParam: undefined,
+      queryFn: async ({ pageParam, signal }) => {
+        const response = await explore({ cursor: pageParam }, { signal });
+        // 잘못된 페이지가 캐시에 들어가면 다음 커서와 재시도가 깨진다.
+        parseExplorePage(response);
+        return response;
+      },
+      getNextPageParam: (lastPage) =>
+        lastPage.data?.pageInfo?.hasNext ? lastPage.data.pageInfo.nextCursor : undefined,
+      select: (response) => response.pages.flatMap((page) => parseExplorePage(page).content),
+      // 상세에서 복귀하면 다른 참여자의 모집 현황도 다시 조회한다.
+      refetchOnMount: "always",
+    },
   });
   const profileOptionsQuery = useProfileOptions<ProfileOptions, Error>({
     query: { select: parseProfileOptions },
