@@ -28,15 +28,16 @@ test("JPG·PNG만 허용하고 빈 파일·10MB 초과·누락을 거절", () =>
 test("이미지와 유효한 체감 시간 선택이 모두 있어야 제출 가능", () => {
   const screenshot = new File(["png"], "proof.png", { type: "image/png" });
   expect(
-    surveyCertificationSchema.safeParse({ screenshot, perceivedDuration: "SIMILAR" }).success,
+    surveyCertificationSchema.safeParse({ screenshot, perceivedDuration: "ABOUT_THE_SAME" })
+      .success,
   ).toBe(true);
   expect(
-    surveyCertificationSchema.safeParse({ screenshot, perceivedDuration: "UNKNOWN" }).success,
+    surveyCertificationSchema.safeParse({ screenshot, perceivedDuration: "UNSURE" }).success,
   ).toBe(true);
   for (const submission of [
     {},
     { screenshot },
-    { perceivedDuration: "SIMILAR" },
+    { perceivedDuration: "ABOUT_THE_SAME" },
     { screenshot, perceivedDuration: "INVALID" },
   ]) {
     expect(surveyCertificationSchema.safeParse(submission).success).toBe(false);

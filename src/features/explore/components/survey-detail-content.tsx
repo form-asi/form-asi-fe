@@ -1,14 +1,15 @@
 import { useId } from "react";
 import { type ProfileOptions } from "@/components/domain/profile-form/profile-options-schema";
 import { SurveyRecruitmentProgress } from "@/components/domain/survey-recruitment-progress";
+import { Badge } from "@/components/ui/badge";
 import { SurveyParticipationActions } from "@/features/explore/components/survey-participation-actions";
 import { SurveyTargetMismatch } from "@/features/explore/components/survey-target-mismatch";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
-import { getSurveyTargetSummary } from "@/features/explore/lib/survey-target-summary";
+import { type SurveyDetailData } from "@/features/explore/lib/survey-detail";
 import {
-  type ExploreSurveyDetail,
-  SURVEY_PARTICIPATION,
-} from "@/features/explore/mocks/explore-survey-types";
+  getProfileMismatchLabels,
+  getSurveyTargetSummary,
+} from "@/features/explore/lib/survey-target-summary";
 import dayjs from "@/lib/dayjs";
 import { formatHelpTime } from "@/lib/format-help-time";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -17,15 +18,26 @@ export function SurveyDetailContent({
   survey,
   profileOptions,
 }: {
-  survey: ExploreSurveyDetail;
+  survey: SurveyDetailData;
   profileOptions: ProfileOptions;
 }) {
   const recruitmentHeadingId = useId();
   const introductionHeadingId = useId();
   const information = [
-    { label: MESSAGES.target, description: getSurveyTargetSummary(survey.target, profileOptions) },
+    {
+      label: MESSAGES.target,
+      description: getSurveyTargetSummary(
+        {
+          ...survey,
+          minAge: survey.minAge ?? undefined,
+          maxAge: survey.maxAge ?? undefined,
+          targetDescription: survey.targetDescription ?? undefined,
+        },
+        profileOptions,
+      ),
+    },
     { label: MESSAGES.duration, description: formatHelpTime(survey.durationMinutes) },
-    ...(survey.hasReward && survey.rewardDescription
+    ...(survey.rewardDescription
       ? [{ label: MESSAGES.reward, description: survey.rewardDescription }]
       : []),
   ];
@@ -37,7 +49,12 @@ export function SurveyDetailContent({
             <time dateTime={survey.createdAt} className="text-caption-lg text-foreground-tertiary">
               {dayjs(survey.createdAt).format("YYYY.MM.DD")}
             </time>
-            <h2 className="text-title-lg font-semibold wrap-anywhere">{survey.title}</h2>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="min-w-0 text-title-lg font-semibold wrap-anywhere">{survey.title}</h2>
+              <Badge className="h-5.5 shrink-0 rounded-[--spacing(1)] bg-brand-subtle px-1.5 font-emphasis text-emphasis-label-lg font-normal text-brand">
+                {formatHelpTime(survey.payMinutes, { showPlus: true })}
+              </Badge>
+            </div>
           </div>
           <div className="flex flex-col gap-4 px-page-inset">
             <dl className="flex flex-col gap-2.5 text-body-md">
@@ -50,8 +67,10 @@ export function SurveyDetailContent({
                 </div>
               ))}
             </dl>
-            {survey.participation.kind === SURVEY_PARTICIPATION.NOT_TARGET && (
-              <SurveyTargetMismatch mismatches={survey.participation.mismatches} />
+            {!survey.profileMatched && (
+              <SurveyTargetMismatch
+                mismatches={getProfileMismatchLabels(survey.profileMismatches, profileOptions)}
+              />
             )}
           </div>
         </div>
@@ -63,9 +82,9 @@ export function SurveyDetailContent({
             {UI_MESSAGES.recruitment.title}
           </h2>
           <SurveyRecruitmentProgress
-            targetRespondentCount={survey.targetRespondentCount}
-            confirmedRespondentCount={survey.confirmedRespondentCount}
-            answeringRespondentCount={survey.answeringRespondentCount}
+            targetRespondentCount={survey.recruitment.targetCount}
+            confirmedRespondentCount={survey.recruitment.confirmedCount}
+            answeringRespondentCount={survey.recruitment.inProgressCount}
           />
         </section>
         <section className="flex min-h-24 flex-1 flex-col gap-2 border-t border-line-subtle px-page-inset pt-4">
@@ -82,7 +101,11 @@ export function SurveyDetailContent({
           </div>
         </section>
       </article>
-      <SurveyParticipationActions surveyId={survey.surveyId} participation={survey.participation} />
+      <SurveyParticipationActions
+        surveyId={survey.surveyId}
+        startAction={survey.startAction}
+        certificationAction={survey.certificationAction}
+      />
     </>
   );
 }

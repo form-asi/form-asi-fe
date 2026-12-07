@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { type ProfileOptions } from "@/components/domain/profile-form/profile-options-schema";
-import { type SurveyTarget } from "@/features/explore/mocks/explore-survey-types";
-import { getSurveyTargetSummary } from "./survey-target-summary";
+import { type SurveyTarget } from "@/features/explore/lib/survey-target-summary";
+import { getProfileMismatchLabels, getSurveyTargetSummary } from "./survey-target-summary";
 
 const options: ProfileOptions = {
   genders: [{ value: "FEMALE", label: "여성" }],
@@ -95,4 +95,18 @@ test("서버 라벨을 유지하고 알 수 없는 조건 값을 조용히 제�
   expect(getSurveyTargetSummary({ targetConditions: { GENDER: ["NEW_CODE"] } }, options)).toBe(
     "NEW_CODE",
   );
+});
+
+test("프로필 불일치의 실제 서버 키와 나이·복수 선택 라벨 표시", () => {
+  expect(
+    getProfileMismatchLabels(
+      { AGE: ["19"], PET_TYPE: ["DOG", "CAT"], FIELD: ["DESIGN"], UNKNOWN: ["NEW"] },
+      options,
+    ),
+  ).toEqual([
+    { condition: "AGE", label: "연령", profileValue: "만 19세" },
+    { condition: "PET_TYPE", label: "반려동물 종류", profileValue: "강아지, 고양이" },
+    { condition: "FIELD", label: "분야", profileValue: "디자인" },
+    { condition: "UNKNOWN", label: "UNKNOWN", profileValue: "NEW" },
+  ]);
 });

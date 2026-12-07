@@ -1,6 +1,11 @@
+import { type SurveyCreateRequest } from "@/api/generated/models";
 import { type ProfileOptions } from "@/components/domain/profile-form/profile-options-schema";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
-import { type SurveyTarget } from "@/features/explore/mocks/explore-survey-types";
+
+export type SurveyTarget = Pick<
+  SurveyCreateRequest,
+  "minAge" | "maxAge" | "targetConditions" | "targetDescription"
+>;
 
 const TARGET_OPTION_KEYS = {
   GENDER: "genders",
@@ -61,3 +66,38 @@ export function getSurveyTargetSummary(target: SurveyTarget, options: ProfileOpt
       .join(", ") || EXPLORE_MESSAGES.anyone
   );
 }
+
+const MISMATCH_FIELDS = {
+  GENDER: ["genders", "성별"],
+  OCCUPATION: ["occupations", "직업"],
+  FIELD: ["fields", "분야"],
+  REGION: ["regions", "거주 지역"],
+  HOUSEHOLD_COMPOSITION: ["householdCompositions", "가구 구성"],
+  HOUSEHOLD_SIZE: ["householdSizes", "가구원 수"],
+  MARITAL_STATUS: ["maritalStatuses", "결혼 여부"],
+  CHILDREN_COUNT: ["childrenCounts", "자녀 수"],
+  PET_TYPE: ["petTypes", "반려동물 종류"],
+  PET_EXPERIENCE: ["petExperiences", "반려동물 경험"],
+  DRIVER_LICENSE: ["driverLicenses", "운전면허"],
+} as const satisfies Record<string, readonly [keyof ProfileOptions, string]>;
+
+export function getProfileMismatchLabels(
+  mismatches: Record<string, string[]>,
+  options: ProfileOptions,
+) {
+  return Object.entries(mismatches).map(([condition, codes]) => {
+    if (condition === "AGE")
+      return {
+        condition,
+        label: "연령",
+        profileValue: codes.map((age) => `만 ${age}세`).join(", "),
+      };
+    const field = Object.entries(MISMATCH_FIELDS).find(([key]) => key === condition)?.[1];
+    return {
+      condition,
+      label: field?.[1] ?? condition,
+      profileValue: field ? getLabels(codes, options[field[0]]) : codes.join(", "),
+    };
+  });
+}
+export type TargetMismatch = ReturnType<typeof getProfileMismatchLabels>[number];
