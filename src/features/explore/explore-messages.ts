@@ -26,6 +26,7 @@ export const EXPLORE_MESSAGES = {
   responseNotAccepted: "선착순으로 자리가 모두 차 도움 시간이 지급되지 않았어요.",
   unknownError: "UNKNOWN_ERROR",
   certification: {
+    uploadFailed: "이미지를 업로드하지 못했어요. 다시 시도해주세요.",
     screenshot: "완료 화면 스크린샷",
     screenshotDescription: "잘못된 화면을 첨부할 경우 지급된 시간이 회수될 수 있어요",
     chooseScreenshot: "완료 화면 스크린샷 선택",

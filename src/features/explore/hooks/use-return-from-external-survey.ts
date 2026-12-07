@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { type SurveyId } from "@/api/survey-response";
 import { consumeExternalSurveyReturn } from "@/features/explore/lib/external-survey-navigation";
-import { type SurveyId } from "@/features/explore/mocks/explore-survey-types";
 
 export function useReturnFromExternalSurvey(surveyId: SurveyId, certificationRoute: string) {
   const router = useRouter();

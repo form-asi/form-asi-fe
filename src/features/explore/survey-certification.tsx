@@ -2,6 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { ApiError } from "@/api/fetcher";
+import { type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
@@ -14,11 +16,7 @@ import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-message
 import { useSurveyCertification } from "@/features/explore/hooks/use-survey-certification";
 import { useSurveyDetail } from "@/features/explore/hooks/use-survey-detail";
 import { getCertificationReturnRoute } from "@/features/explore/lib/external-survey-navigation";
-import {
-  SURVEY_PARTICIPATION,
-  SURVEY_SLOT_STATUS,
-  type SurveyId,
-} from "@/features/explore/mocks/explore-survey-types";
+import { getCertificationEntryNotice } from "@/features/explore/lib/survey-participation";
 import { formatHelpTime } from "@/lib/format-help-time";
 import { ROUTES } from "@/lib/routes";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -31,29 +29,18 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
   const { surveyQuery } = useSurveyDetail(surveyId);
   const { form, submitMutation, handleSubmitCertification } = useSurveyCertification(
     surveyId,
+    surveyQuery.data?.myResponse?.responseId,
     returnRoute,
   );
   const survey = surveyQuery.data;
   const isSubmitting = form.formState.isSubmitting || submitMutation.isSuccess;
-  const missingSlot = survey?.participation.slotStatus === SURVEY_SLOT_STATUS.NONE;
-  const alreadyAnswered = survey?.participation.kind === SURVEY_PARTICIPATION.ALREADY_ANSWERED;
+  const entryNotice = survey ? getCertificationEntryNotice(survey.myResponse) : null;
 
   useEffect(() => {
-    if (surveyQuery.isFetching || surveyQuery.isError) return;
-    if ((!missingSlot && !alreadyAnswered) || submitMutation.isPending || submitMutation.isSuccess)
-      return;
-    showParticipationNotice(missingSlot ? MESSAGES.startFirst : MESSAGES.alreadyAnswered);
+    if (surveyQuery.isFetching || surveyQuery.isError || isSubmitting || !entryNotice) return;
+    showParticipationNotice(entryNotice);
     router.replace(ROUTES.surveyDetail(surveyId));
-  }, [
-    missingSlot,
-    alreadyAnswered,
-    submitMutation.isPending,
-    submitMutation.isSuccess,
-    surveyQuery.isFetching,
-    surveyQuery.isError,
-    router,
-    surveyId,
-  ]);
+  }, [entryNotice, isSubmitting, surveyQuery.isFetching, surveyQuery.isError, router, surveyId]);
 
   function handleLeaveCertification() {
     if (isSubmitting) return;
@@ -63,7 +50,15 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
   }
 
   let content;
-  if (surveyQuery.error) {
+  if (surveyQuery.error instanceof ApiError && surveyQuery.error.status === 404) {
+    content = (
+      <EmptyState
+        title={MESSAGES.notFoundTitle}
+        description={MESSAGES.notFoundDescription}
+        action={{ label: MESSAGES.goToList, onClick: () => router.replace(ROUTES.explore) }}
+      />
+    );
+  } else if (surveyQuery.error) {
     content = (
       <EmptyState
         title={UI_MESSAGES.emptyState.loadFailed.title}
@@ -75,15 +70,7 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
         }}
       />
     );
-  } else if (survey === null) {
-    content = (
-      <EmptyState
-        title={MESSAGES.notFoundTitle}
-        description={MESSAGES.notFoundDescription}
-        action={{ label: MESSAGES.goToList, onClick: () => router.replace(ROUTES.explore) }}
-      />
-    );
-  } else if (!survey || ((missingSlot || alreadyAnswered) && !submitMutation.isSuccess)) {
+  } else if (!survey || (entryNotice && !submitMutation.isSuccess)) {
     content = <LoadingSpinner label={MESSAGES.loadingDetail} />;
   } else {
     content = (
@@ -96,7 +83,7 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
           <div className="flex shrink-0 items-center justify-between gap-2 rounded-sm bg-muted p-2.5">
             <h2 className="min-w-0 truncate text-body-md">{survey.title}</h2>
             <span className="shrink-0 font-emphasis text-emphasis-label-lg text-brand">
-              {formatHelpTime(survey.durationMinutes, { showPlus: true })}
+              {formatHelpTime(survey.payMinutes, { showPlus: true })}
             </span>
           </div>
           <CertificationScreenshotField form={form} disabled={isSubmitting} />

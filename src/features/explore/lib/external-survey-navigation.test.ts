@@ -25,13 +25,13 @@ afterEach(() => {
 });
 
 test("외부 복귀는 같은 슬롯에서 한 번, 새 슬롯에서는 다시 자동 진입", () => {
-  rememberExternalSurvey(1, "slot-1");
+  rememberExternalSurvey(1, 101);
   expect(consumeExternalSurveyReturn(2)).toBe(false);
   expect(consumeExternalSurveyReturn(1)).toBe(true);
   expect(consumeExternalSurveyReturn(1)).toBe(false);
-  rememberExternalSurvey(1, "slot-1");
+  rememberExternalSurvey(1, 101);
   expect(consumeExternalSurveyReturn(1)).toBe(false);
-  rememberExternalSurvey(1, "slot-2");
+  rememberExternalSurvey(1, 102);
   expect(consumeExternalSurveyReturn(1)).toBe(true);
 });
 
@@ -44,7 +44,7 @@ test("저장소 차단·손상 시 자동 진입을 건너뜀", () => {
       throw new Error("blocked");
     },
   });
-  expect(() => rememberExternalSurvey(1, "slot")).not.toThrow();
+  expect(() => rememberExternalSurvey(1, 103)).not.toThrow();
   expect(consumeExternalSurveyReturn(1)).toBe(false);
 });
 
