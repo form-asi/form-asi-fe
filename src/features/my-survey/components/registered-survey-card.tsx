@@ -2,8 +2,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { RecruitmentSummary } from "@/features/my-survey/components/recruitment-summary";
-import { getRecruitmentPresentation } from "@/features/my-survey/lib/my-survey-status";
-import { type RegisteredSurvey } from "@/features/my-survey/mocks/my-survey-types";
+import { type RegisteredSurvey } from "@/features/my-survey/lib/my-survey-response";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
 
@@ -16,7 +15,6 @@ export function RegisteredSurveyCard({
   onCloseSurvey: () => void;
   onAddRespondents: () => void;
 }) {
-  const presentation = getRecruitmentPresentation(survey.status);
   return (
     <article className="overflow-hidden rounded-sm border border-line-subtle">
       <Link
@@ -24,21 +22,21 @@ export function RegisteredSurveyCard({
         className="flex flex-col gap-2 p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <p className="text-label-md text-foreground-tertiary">
-          {dayjs(survey.startedAt).format("YYYY.MM.DD")} ~{" "}
-          {survey.endedAt && dayjs(survey.endedAt).format("YYYY.MM.DD")}
+          {dayjs(survey.createdAt).format("YYYY.MM.DD")} ~{" "}
+          {survey.closedAt && dayjs(survey.closedAt).format("YYYY.MM.DD")}
         </p>
         <RecruitmentSummary survey={survey} />
       </Link>
       <div className="grid grid-cols-2 gap-2 border-t border-line-subtle p-3">
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onCloseSurvey}
-          disabled={!presentation.canClose}
-        >
-          {presentation.closeLabel}
+        <Button variant="secondary" size="sm" onClick={onCloseSurvey} disabled={!survey.canClose}>
+          {survey.canClose ? MESSAGES.earlyClose : MESSAGES.completed}
         </Button>
-        <Button variant="inverse" size="sm" onClick={onAddRespondents}>
+        <Button
+          variant="inverse"
+          size="sm"
+          onClick={onAddRespondents}
+          disabled={!survey.canIncreaseTarget}
+        >
           {MESSAGES.addRespondents}
         </Button>
       </div>

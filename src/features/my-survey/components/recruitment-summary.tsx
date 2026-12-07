@@ -1,17 +1,14 @@
 import { SurveyRecruitmentProgress } from "@/components/domain/survey-recruitment-progress";
 import { Badge } from "@/components/ui/badge";
+import { type RegisteredSurvey } from "@/features/my-survey/lib/my-survey-response";
 import { getRecruitmentPresentation } from "@/features/my-survey/lib/my-survey-status";
-import {
-  RECRUITMENT_STATUS,
-  type RegisteredSurvey,
-} from "@/features/my-survey/mocks/my-survey-types";
 import { cn } from "@/lib/utils";
 
 export function RecruitmentSummary({
   survey,
   showAnsweringCount = true,
 }: {
-  survey: RegisteredSurvey;
+  survey: Pick<RegisteredSurvey, "title" | "status" | "recruitment">;
   showAnsweringCount?: boolean;
 }) {
   const presentation = getRecruitmentPresentation(survey.status);
@@ -31,8 +28,10 @@ export function RecruitmentSummary({
         </h2>
       </div>
       <SurveyRecruitmentProgress
-        {...survey}
-        showAnsweringCount={showAnsweringCount && survey.status !== RECRUITMENT_STATUS.COMPLETED}
+        targetRespondentCount={survey.recruitment.targetCount}
+        confirmedRespondentCount={survey.recruitment.confirmedCount}
+        answeringRespondentCount={survey.recruitment.inProgressCount}
+        showAnsweringCount={showAnsweringCount}
       />
     </div>
   );

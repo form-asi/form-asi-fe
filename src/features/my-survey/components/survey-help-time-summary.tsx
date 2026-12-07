@@ -1,19 +1,20 @@
-import { type HelpTimeCost } from "@/features/my-survey/register/lib/survey-help-time-cost";
 import { SURVEY_REGISTER_MESSAGES as REGISTER_MESSAGES } from "@/features/my-survey/register/survey-register-messages";
 import { formatHelpTime } from "@/lib/format-help-time";
 import { cn } from "@/lib/utils";
 
 export function SurveyHelpTimeSummary({
   helpTimeBalance,
-  helpTimeCost,
+  requiredHelpTime,
+  missingHelpTime = 0,
+  costFormula,
   balanceFirst = false,
 }: {
   helpTimeBalance: number;
-  helpTimeCost: HelpTimeCost;
+  requiredHelpTime: number;
+  missingHelpTime?: number;
+  costFormula?: string;
   balanceFirst?: boolean;
 }) {
-  const requiredHelpTime = helpTimeCost.status === "incomplete" ? 0 : helpTimeCost.requiredHelpTime;
-
   return (
     <section
       aria-live="polite"
@@ -22,12 +23,9 @@ export function SurveyHelpTimeSummary({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="shrink-0">{REGISTER_MESSAGES.requiredHelpTime}</span>
         <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
-          {helpTimeCost.status !== "incomplete" && (
+          {costFormula && (
             <span className="text-label-sm whitespace-nowrap text-foreground-quaternary">
-              {REGISTER_MESSAGES.costFormula(
-                helpTimeCost.durationMinutes,
-                helpTimeCost.respondentCount,
-              )}
+              {costFormula}
             </span>
           )}
           <span className="text-title-lg font-semibold whitespace-nowrap">
@@ -43,13 +41,13 @@ export function SurveyHelpTimeSummary({
           {formatHelpTime(helpTimeBalance)}
         </span>
       </div>
-      {helpTimeCost.status === "insufficient" && (
+      {missingHelpTime > 0 && (
         <>
           <hr className="border-line-subtle" />
           <div className="flex flex-wrap items-center justify-between gap-2 text-destructive">
             <span className="shrink-0 font-medium">{REGISTER_MESSAGES.shortfallHelpTime}</span>
             <span className="ml-auto text-title-lg font-semibold whitespace-nowrap">
-              {formatHelpTime(helpTimeCost.missingHelpTime)}
+              {formatHelpTime(missingHelpTime)}
             </span>
           </div>
           <p className="text-right text-caption-lg whitespace-pre-line text-destructive">
