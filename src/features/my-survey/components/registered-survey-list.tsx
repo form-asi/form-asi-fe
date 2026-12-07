@@ -1,12 +1,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { type SurveyId } from "@/api/survey-response";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { AddRespondentsSheet } from "@/features/my-survey/components/add-respondents-sheet";
 import { CloseSurveyDialog } from "@/features/my-survey/components/close-survey-dialog";
 import { RegisteredSurveyCard } from "@/features/my-survey/components/registered-survey-card";
 import { useRegisteredSurveys } from "@/features/my-survey/hooks/use-my-surveys";
-import { type SurveyId } from "@/features/my-survey/mocks/my-survey-types";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
 import { UI_MESSAGES } from "@/lib/ui-messages";

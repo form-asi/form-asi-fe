@@ -4,11 +4,12 @@ export const MY_SURVEY_MESSAGES = {
   respondedTab: "내가 응답한",
   newSurvey: "설문 등록",
   loading: "내 설문을 불러오고 있어요",
+  loadingImage: "원본 이미지를 불러오고 있어요",
   loadingResponses: "받은 응답을 불러오고 있어요",
   receivedResponses: "받은 응답",
   earlyClose: "조기 마감",
   completed: "모집 완료",
-  statusLabels: { recruiting: "모집중", completed: "모집완료", closed: "모집완료" },
+  statusLabels: { OPEN: "모집중", GOAL_REACHED: "모집완료", CLOSED: "모집완료" },
   closeTitle: "설문을 마감할까요?",
   refundNotice: (count: number, minutes: number) =>
     `채워지지 않은 ${count}명의 도움 시간 ${minutes}분이 반환돼요.`,
@@ -22,11 +23,14 @@ export const MY_SURVEY_MESSAGES = {
   negativeBalance: "도움 시간이 마이너스인 동안은 인원을 추가할 수 없어요",
   closing: "설문을 마감하고 있어요",
   adding: "인원을 추가하고 있어요",
-  closeSuccess: "설문을 마감했어요",
+  closeSuccess: (returnedMinutes: number) =>
+    `설문을 마감하고 도움 시간 ${returnedMinutes}분을 돌려받았어요`,
   addSuccess: "인원을 추가했어요",
   unknownError: "요청을 처리하지 못했어요",
-  filters: { all: "전체", inProgress: "진행중", confirmed: "인정", rejected: "미인정" },
-  responseStates: { inProgress: "진행중", rejected: "마감", recovered: "회수" },
+  recruitmentChanged: "모집 현황이 바뀌었어요. 변경된 비용을 확인해 주세요.",
+  insufficientHelpTime: "인원을 추가하기에 도움 시간이 부족해요.",
+  filters: { ALL: "전체", IN_PROGRESS: "진행중", ACCEPTED: "인정", NOT_ACCEPTED: "미인정" },
+  responseStates: { inProgress: "진행중", rejected: "마감" },
   earnedTime: (minutes: number) => `+${minutes}분`,
   certify: "응답 인증하기",
   participate: "짧은 설문 참여하기",
@@ -35,16 +39,16 @@ export const MY_SURVEY_MESSAGES = {
     description: "등록 후에 인원을 늘리거나 일찍 마감할 수 있으니 가볍게 등록해보세요",
   },
   respondedEmpty: {
-    all: {
+    ALL: {
       title: "아직 응답한 설문이 없어요",
       description: "설문에 응답하고 도움 시간을 받아보세요",
     },
-    inProgress: { title: "진행 중인 설문이 없어요", description: "" },
-    confirmed: {
+    IN_PROGRESS: { title: "진행 중인 설문이 없어요", description: "" },
+    ACCEPTED: {
       title: "아직 인정된 설문이 없어요",
       description: "설문에 응답하고 도움 시간을 받아보세요",
     },
-    rejected: { title: "미인정된 설문이 없어요", description: "" },
+    NOT_ACCEPTED: { title: "미인정된 설문이 없어요", description: "" },
   },
   receivedEmpty: {
     title: "아직 받은 응답이 없어요",
@@ -55,7 +59,6 @@ export const MY_SURVEY_MESSAGES = {
     description: "내 설문 목록에서 다시 확인해 주세요",
   },
   newResponse: "신규",
-  withdrawnRespondent: "탈퇴한 사용자",
   screenshot: "설문 완료 인증 이미지",
   imageFailed: "이미지를 불러오지 못했어요",
   viewOriginal: "원본 보기",

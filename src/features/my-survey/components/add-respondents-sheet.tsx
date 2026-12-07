@@ -1,9 +1,10 @@
 import { Drawer } from "@base-ui/react/drawer";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { useMe } from "@/api/generated/endpoints/user/user";
+import { useQuoteTargetIncrease } from "@/api/generated/endpoints/survey/survey";
 import { EmptyState } from "@/components/common/empty-state";
 import { FormField } from "@/components/common/form-field";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
@@ -15,9 +16,12 @@ import {
 import { RespondentStepperControl } from "@/features/my-survey/components/respondent-stepper-control";
 import { SurveyHelpTimeSummary } from "@/features/my-survey/components/survey-help-time-summary";
 import { useSurveyRecruitment } from "@/features/my-survey/hooks/use-my-surveys";
-import { type RegisteredSurvey } from "@/features/my-survey/mocks/my-survey-types";
+import {
+  parseTargetIncreaseQuote,
+  type RegisteredSurvey,
+  type TargetIncreaseQuote,
+} from "@/features/my-survey/lib/my-survey-response";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
-import { getHelpTimeCost } from "@/features/my-survey/register/lib/survey-help-time-cost";
 import { UI_MESSAGES } from "@/lib/ui-messages";
 
 export function AddRespondentsSheet({
@@ -35,46 +39,52 @@ export function AddRespondentsSheet({
     mode: "onChange",
   });
   const respondentCount = useWatch({ control: form.control, name: "respondentCount" });
-  const balanceQuery = useMe<number, Error>({
-    query: {
-      select: (response) => {
-        const helpTimeBalance = response.data?.helpTimeMinutes;
-        if (typeof helpTimeBalance !== "number" || !Number.isFinite(helpTimeBalance))
-          throw new Error(MESSAGES.unknownError);
-        return helpTimeBalance;
+  const validCount = addRespondentsSchema.safeParse({ respondentCount }).success;
+  const quoteQuery = useQuoteTargetIncrease<TargetIncreaseQuote, Error>(
+    survey.surveyId,
+    { additionalCount: typeof respondentCount === "number" ? respondentCount : 0 },
+    {
+      query: {
+        enabled: validCount,
+        select: parseTargetIncreaseQuote,
+        staleTime: 0,
+        placeholderData: keepPreviousData,
+        refetchOnMount: "always",
       },
     },
-  });
-  const helpTimeBalance = balanceQuery.data;
-  const helpTimeCost =
-    helpTimeBalance === undefined
-      ? null
-      : getHelpTimeCost(
-          { respondentCount, durationMinutes: survey.durationMinutes },
-          helpTimeBalance,
-        );
+  );
+  const quote = quoteQuery.data;
   const canAdd =
-    helpTimeCost?.status === "affordable" && !balanceQuery.isError && !balanceQuery.isFetching;
+    validCount &&
+    !!quote &&
+    quote.shortageMinutes === 0 &&
+    quote.availableMinutes >= 0 &&
+    !quoteQuery.isPlaceholderData &&
+    !quoteQuery.isFetching &&
+    !quoteQuery.isError;
   async function handleAddRespondents(submission: AddRespondentsValues) {
-    if (
-      submitting.current ||
-      !canAdd ||
-      helpTimeBalance === undefined ||
-      submission.respondentCount === ""
-    )
-      return;
+    if (submitting.current || !canAdd || !quote || submission.respondentCount === "") return;
     submitting.current = true;
     try {
       await addMutation.mutateAsync({
         surveyId: survey.surveyId,
-        respondentCount: submission.respondentCount,
-        helpTimeBalance,
+        data: {
+          additionalCount: submission.respondentCount,
+          expectedStatus: quote.currentStatus,
+          expectedTargetCount: quote.currentTargetCount,
+          expectedRequiredMinutes: quote.requiredMinutes,
+        },
       });
       toast.success(MESSAGES.addSuccess);
       onClose();
     } catch (error) {
-      void balanceQuery.refetch();
-      toast.error(error instanceof Error ? error.message : MESSAGES.unknownError);
+      void quoteQuery.refetch();
+      const code = error instanceof Error ? error.message : MESSAGES.unknownError;
+      const notices: Record<string, string> = {
+        SURVEY_RECRUITMENT_CHANGED: MESSAGES.recruitmentChanged,
+        INSUFFICIENT_HELP_TIME: MESSAGES.insufficientHelpTime,
+      };
+      toast.error(notices[code] ?? code);
     } finally {
       submitting.current = false;
     }
@@ -99,58 +109,57 @@ export function AddRespondentsSheet({
               {MESSAGES.addRespondents}
             </Drawer.Title>
             <Drawer.Description className="sr-only">{survey.title}</Drawer.Description>
-            {balanceQuery.isError ? (
-              <div className="px-4">
-                <EmptyState
-                  title={UI_MESSAGES.emptyState.loadFailed.title}
-                  description={balanceQuery.error.message}
-                  action={{ label: UI_MESSAGES.retry, onClick: () => void balanceQuery.refetch() }}
+            <form
+              onSubmit={(event) => void form.handleSubmit(handleAddRespondents)(event)}
+              className="px-4"
+            >
+              <fieldset disabled={addMutation.isPending} className="flex min-w-0 flex-col gap-4">
+                <FormField
+                  control={form.control}
+                  name="respondentCount"
+                  label={MESSAGES.additionalCount}
+                  hideLabel
+                  required
+                  render={({ field, controlProps }) => (
+                    <RespondentStepperControl field={field} controlProps={controlProps} />
+                  )}
                 />
-              </div>
-            ) : helpTimeBalance === undefined || !helpTimeCost ? (
-              <LoadingSpinner label={MESSAGES.loading} />
-            ) : (
-              <form
-                onSubmit={(event) => void form.handleSubmit(handleAddRespondents)(event)}
-                className="px-4"
-              >
-                <fieldset disabled={addMutation.isPending} className="flex min-w-0 flex-col gap-4">
-                  <FormField
-                    control={form.control}
-                    name="respondentCount"
-                    label={MESSAGES.additionalCount}
-                    hideLabel
-                    required
-                    render={({ field, controlProps }) => (
-                      <RespondentStepperControl field={field} controlProps={controlProps} />
-                    )}
+                {quoteQuery.isError ? (
+                  <EmptyState
+                    title={UI_MESSAGES.emptyState.loadFailed.title}
+                    description={quoteQuery.error.message}
+                    action={{ label: UI_MESSAGES.retry, onClick: () => void quoteQuery.refetch() }}
                   />
+                ) : quote ? (
                   <SurveyHelpTimeSummary
-                    helpTimeBalance={helpTimeBalance}
-                    helpTimeCost={helpTimeCost}
+                    helpTimeBalance={quote.availableMinutes}
+                    requiredHelpTime={quote.requiredMinutes}
+                    missingHelpTime={quote.shortageMinutes}
                     balanceFirst
                   />
-                  {helpTimeCost.status === "negativeBalance" && (
-                    <p role="status" className="text-label-md text-destructive">
-                      {MESSAGES.negativeBalance}
-                    </p>
+                ) : (
+                  <LoadingSpinner label={MESSAGES.loading} />
+                )}
+                {quote && quote.availableMinutes < 0 && (
+                  <p role="status" className="text-label-md text-destructive">
+                    {MESSAGES.negativeBalance}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  variant="inverse"
+                  fullWidth
+                  disabled={!canAdd || addMutation.isPending}
+                  aria-busy={addMutation.isPending}
+                >
+                  {addMutation.isPending ? (
+                    <LoadingSpinner label={MESSAGES.adding} className="p-0" />
+                  ) : (
+                    MESSAGES.addCount(respondentCount)
                   )}
-                  <Button
-                    type="submit"
-                    variant="inverse"
-                    fullWidth
-                    disabled={!canAdd || addMutation.isPending}
-                    aria-busy={addMutation.isPending}
-                  >
-                    {addMutation.isPending ? (
-                      <LoadingSpinner label={MESSAGES.adding} className="p-0" />
-                    ) : (
-                      MESSAGES.addCount(respondentCount)
-                    )}
-                  </Button>
-                </fieldset>
-              </form>
-            )}
+                </Button>
+              </fieldset>
+            </form>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

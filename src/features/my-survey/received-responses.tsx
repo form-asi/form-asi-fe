@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
@@ -9,7 +10,6 @@ import { ReceivedResponseCard } from "@/features/my-survey/components/received-r
 import { ReceivedResponseDialog } from "@/features/my-survey/components/received-response-dialog";
 import { RecruitmentSummary } from "@/features/my-survey/components/recruitment-summary";
 import { useReceivedResponses } from "@/features/my-survey/hooks/use-my-surveys";
-import { type SurveyId } from "@/features/my-survey/mocks/my-survey-types";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -17,7 +17,13 @@ import { UI_MESSAGES } from "@/lib/ui-messages";
 function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
   const router = useRouter();
   const responsesQuery = useReceivedResponses(surveyId);
-  const [selectedResponseId, setSelectedResponseId] = useState<string | null>(null);
+  const [selectedResponseId, setSelectedResponseId] = useState<number | null>(null);
+  const refreshedScreenshots = useRef(false);
+  function handleExpiredScreenshot() {
+    if (refreshedScreenshots.current) return;
+    refreshedScreenshots.current = true;
+    void responsesQuery.refetch();
+  }
   if (responsesQuery.isPending) return <LoadingSpinner label={MESSAGES.loadingResponses} />;
   if (responsesQuery.isError)
     return (
@@ -34,7 +40,8 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
         action={{ label: MESSAGES.title, onClick: () => router.replace(ROUTES.mySurvey) }}
       />
     );
-  const { survey, responses } = responsesQuery.data;
+  const { responses } = responsesQuery.data;
+  const survey = responsesQuery.data;
   const selectedResponse = responses.find((response) => response.responseId === selectedResponseId);
   return (
     <>
@@ -47,6 +54,7 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
             <li key={response.responseId} className="min-w-0">
               <ReceivedResponseCard
                 response={response}
+                onImageError={handleExpiredScreenshot}
                 onViewResponse={() => setSelectedResponseId(response.responseId)}
               />
             </li>
@@ -57,7 +65,10 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
       )}
       {selectedResponse && (
         <ReceivedResponseDialog
+          key={selectedResponse.responseId}
+          surveyId={surveyId}
           response={selectedResponse}
+          onImageError={handleExpiredScreenshot}
           onClose={() => setSelectedResponseId(null)}
         />
       )}

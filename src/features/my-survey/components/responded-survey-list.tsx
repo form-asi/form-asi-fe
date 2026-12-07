@@ -5,11 +5,7 @@ import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { RespondedSurveyItem } from "@/features/my-survey/components/responded-survey-item";
 import { useRespondedSurveys } from "@/features/my-survey/hooks/use-my-surveys";
-import {
-  matchesResponseFilter,
-  RESPONSE_FILTER,
-  type ResponseFilter,
-} from "@/features/my-survey/lib/my-survey-status";
+import { RESPONSE_FILTER, type ResponseFilter } from "@/features/my-survey/lib/my-survey-status";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -47,7 +43,7 @@ export function RespondedSurveyList() {
 
 function RespondedSurveyResults({ filter }: { filter: ResponseFilter }) {
   const router = useRouter();
-  const responsesQuery = useRespondedSurveys();
+  const responsesQuery = useRespondedSurveys(filter);
   if (responsesQuery.isPending) return <LoadingSpinner label={MESSAGES.loading} />;
   if (responsesQuery.isError)
     return (
@@ -57,11 +53,9 @@ function RespondedSurveyResults({ filter }: { filter: ResponseFilter }) {
         action={{ label: UI_MESSAGES.retry, onClick: () => void responsesQuery.refetch() }}
       />
     );
-  const responses = responsesQuery.data.filter((response) =>
-    matchesResponseFilter(response, filter),
-  );
+  const responses = responsesQuery.data;
   if (!responses.length) {
-    const showParticipate = filter === RESPONSE_FILTER.ALL || filter === RESPONSE_FILTER.CONFIRMED;
+    const showParticipate = filter === RESPONSE_FILTER.ALL || filter === RESPONSE_FILTER.ACCEPTED;
     return (
       <EmptyState
         {...MESSAGES.respondedEmpty[filter]}

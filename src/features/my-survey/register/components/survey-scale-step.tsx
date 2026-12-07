@@ -5,6 +5,7 @@ import { SurveyHelpTimeSummary } from "@/features/my-survey/components/survey-he
 import { SurveyDurationField } from "@/features/my-survey/register/components/survey-duration-field";
 import { SurveyRespondentStepper } from "@/features/my-survey/register/components/survey-respondent-stepper";
 import { getHelpTimeCost } from "@/features/my-survey/register/lib/survey-help-time-cost";
+import { SURVEY_REGISTER_MESSAGES } from "@/features/my-survey/register/survey-register-messages";
 import { type SurveyRegisterValues } from "@/features/my-survey/register/survey-register-schema";
 
 export function SurveyScaleStep({ helpTimeBalance }: { helpTimeBalance: number }) {
@@ -18,7 +19,19 @@ export function SurveyScaleStep({ helpTimeBalance }: { helpTimeBalance: number }
     <div className="flex flex-col gap-7">
       <SurveyDurationField />
       <SurveyRespondentStepper />
-      <SurveyHelpTimeSummary helpTimeBalance={helpTimeBalance} helpTimeCost={helpTimeCost} />
+      <SurveyHelpTimeSummary
+        helpTimeBalance={helpTimeBalance}
+        requiredHelpTime={helpTimeCost.status === "incomplete" ? 0 : helpTimeCost.requiredHelpTime}
+        missingHelpTime={helpTimeCost.status === "insufficient" ? helpTimeCost.missingHelpTime : 0}
+        costFormula={
+          helpTimeCost.status === "incomplete"
+            ? undefined
+            : SURVEY_REGISTER_MESSAGES.costFormula(
+                helpTimeCost.durationMinutes,
+                helpTimeCost.respondentCount,
+              )
+        }
+      />
     </div>
   );
 }
