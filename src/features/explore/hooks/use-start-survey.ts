@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { z } from "zod";
 import {
   getDetailQueryKey,
+  getExploreInfiniteQueryKey,
   getMySurveyResponsesQueryKey,
   useStart,
 } from "@/api/generated/endpoints/survey/survey";
@@ -35,6 +36,7 @@ export function useStartSurvey(surveyId: SurveyId) {
       const validatedUrl = validateExternalSurveyUrl(externalUrl);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getDetailQueryKey(surveyId) }),
+        queryClient.invalidateQueries({ queryKey: getExploreInfiniteQueryKey() }),
         queryClient.invalidateQueries({ queryKey: getMySurveyResponsesQueryKey() }),
       ]);
       rememberExternalSurvey(surveyId, responseId);

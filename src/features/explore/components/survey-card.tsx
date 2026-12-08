@@ -3,8 +3,8 @@ import { type ProfileOptions } from "@/components/domain/profile-form/profile-op
 import { SurveyRecruitmentProgress } from "@/components/domain/survey-recruitment-progress";
 import { Badge } from "@/components/ui/badge";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
+import { type ExploreSurveyData } from "@/features/explore/lib/explore-surveys";
 import { getSurveyTargetSummary } from "@/features/explore/lib/survey-target-summary";
-import { type ExploreSurvey } from "@/features/explore/mocks/explore-survey-types";
 import { formatHelpTime } from "@/lib/format-help-time";
 import { ROUTES } from "@/lib/routes";
 
@@ -12,7 +12,7 @@ export function SurveyCard({
   survey,
   profileOptions,
 }: {
-  survey: ExploreSurvey;
+  survey: ExploreSurveyData;
   profileOptions: ProfileOptions;
 }) {
   return (
@@ -22,7 +22,7 @@ export function SurveyCard({
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge className="h-5.5 rounded-[--spacing(1)] bg-brand-subtle px-1.5 font-emphasis text-emphasis-label-lg font-normal text-brand">
-          {formatHelpTime(survey.durationMinutes, { showPlus: true })}
+          {formatHelpTime(survey.payMinutes, { showPlus: true })}
         </Badge>
         {survey.hasReward && (
           <Badge
@@ -40,14 +40,22 @@ export function SurveyCard({
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
         <h2 className="line-clamp-2 text-title-md font-semibold wrap-anywhere">
-          {getSurveyTargetSummary(survey.target, profileOptions)}
+          {getSurveyTargetSummary(
+            {
+              ...survey,
+              minAge: survey.minAge ?? undefined,
+              maxAge: survey.maxAge ?? undefined,
+              targetDescription: survey.targetDescription ?? undefined,
+            },
+            profileOptions,
+          )}
         </h2>
         <p className="truncate text-body-md text-foreground-tertiary">{survey.title}</p>
       </div>
       <SurveyRecruitmentProgress
-        targetRespondentCount={survey.targetRespondentCount}
-        confirmedRespondentCount={survey.confirmedRespondentCount}
-        answeringRespondentCount={survey.answeringRespondentCount}
+        targetRespondentCount={survey.recruitment.targetCount}
+        confirmedRespondentCount={survey.recruitment.confirmedCount}
+        answeringRespondentCount={survey.recruitment.inProgressCount}
       />
     </Link>
   );

@@ -1,6 +1,7 @@
 import { type QueryClient } from "@tanstack/react-query";
 import {
   getDetailQueryKey,
+  getExploreInfiniteQueryKey,
   getMyRegisteredSurveysQueryKey,
   getMySurveyResponsesQueryKey,
   getReceivedResponsesQueryKey,
@@ -12,6 +13,7 @@ export async function invalidateSurveyQueries(queryClient: QueryClient, surveyId
   await Promise.all(
     [
       getDetailQueryKey(surveyId),
+      getExploreInfiniteQueryKey(),
       getMyRegisteredSurveysQueryKey(),
       getMySurveyResponsesQueryKey(),
       getReceivedResponsesQueryKey(surveyId),

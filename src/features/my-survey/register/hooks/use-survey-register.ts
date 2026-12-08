@@ -8,6 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { ApiError } from "@/api/fetcher";
 import {
+  getExploreInfiniteQueryKey,
   getMyRegisteredSurveysQueryKey,
   useRegister,
 } from "@/api/generated/endpoints/survey/survey";
@@ -119,6 +120,7 @@ export function useSurveyRegister() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getMeQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getMyRegisteredSurveysQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getExploreInfiniteQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getMyHelpTimeQueryKey() }),
     ]);
     await leaveRegistration(ROUTES.mySurvey);
