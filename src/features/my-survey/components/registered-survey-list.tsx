@@ -29,7 +29,11 @@ export function RegisteredSurveyList() {
     return (
       <EmptyState
         {...MESSAGES.registeredEmpty}
-        action={{ label: MESSAGES.newSurvey, onClick: () => router.push(ROUTES.surveyRegister) }}
+        action={{
+          label: MESSAGES.firstSurvey,
+          onClick: () => router.push(ROUTES.surveyRegister),
+          tone: "brand",
+        }}
       />
     );
   const selectedSurvey = surveysQuery.data.find((survey) => survey.surveyId === dialog?.surveyId);

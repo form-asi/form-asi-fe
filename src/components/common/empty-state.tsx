@@ -1,6 +1,7 @@
 import { type ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 type EmptyStateProps = {
   title: string;
@@ -9,6 +10,8 @@ type EmptyStateProps = {
     label: string;
     onClick: NonNullable<ComponentProps<typeof Button>["onClick"]>;
     disabled?: boolean;
+    /** 다음 행동을 권하는 버튼. 주황 테두리, 글자 길이에 맞춘 폭 */
+    tone?: "brand";
   };
 };
 
@@ -21,12 +24,16 @@ function EmptyState({ title, description, action }: EmptyStateProps) {
           <h2 className="text-label-md font-semibold">{title}</h2>
           <p className="text-caption-lg text-muted-foreground">{description}</p>
           {action && (
-            <div className="w-empty-state-action pt-layout-gap">
+            <div className={cn("pt-layout-gap", action.tone !== "brand" && "w-empty-state-action")}>
               <Button
                 type="button"
-                variant="secondary"
+                variant={action.tone === "brand" ? "outline" : "secondary"}
                 size="lg"
-                fullWidth
+                fullWidth={action.tone !== "brand"}
+                className={cn(
+                  action.tone === "brand" &&
+                    "border-primary text-accent-foreground hover:text-accent-foreground",
+                )}
                 onClick={action.onClick}
                 disabled={action.disabled}
               >
