@@ -12,6 +12,12 @@ export const ROUTES = {
   mySurvey: "/my-survey",
   mySurveyResponded: "/my-survey?tab=responded",
   receivedResponses: (surveyId: number) => `/my-survey/${surveyId}/responses` as const,
+  receivedResponse: (surveyId: number, responseId: number) =>
+    `/my-survey/${surveyId}/responses?response=${responseId}` as const,
+  reportResponse: (surveyId: number, responseId: number) =>
+    `/my-survey/${surveyId}/responses/${responseId}/report/new` as const,
+  reportDetail: (surveyId: number, responseId: number) =>
+    `/my-survey/${surveyId}/responses/${responseId}/report` as const,
   surveyRegister: "/my-survey/new",
   myPage: "/my-page",
   helpTime: "/my-page/help-time",

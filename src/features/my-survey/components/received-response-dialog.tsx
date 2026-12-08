@@ -1,5 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import dayjs from "dayjs";
+import Link from "next/link";
 import { useReceivedResponseScreenshot } from "@/api/generated/endpoints/survey/survey";
 import { type SurveyId } from "@/api/survey-response";
 import CloseIcon from "@/assets/icons/close.svg";
@@ -11,7 +12,29 @@ import { ResponseScreenshot } from "@/features/my-survey/components/response-scr
 import { type ReceivedResponse } from "@/features/my-survey/lib/my-survey-response";
 import { parseScreenshotAccess } from "@/features/my-survey/lib/screenshot-url";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
+import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+
+function ReportAction({ surveyId, response }: { surveyId: SurveyId; response: ReceivedResponse }) {
+  if (response.reportId)
+    return (
+      <Link
+        href={ROUTES.reportDetail(surveyId, response.responseId)}
+        className={buttonVariants({ variant: "ghost", className: "text-foreground-secondary" })}
+      >
+        {MESSAGES.reportHistory}
+      </Link>
+    );
+  if (!response.canReport) return null;
+  return (
+    <Link
+      href={ROUTES.reportResponse(surveyId, response.responseId)}
+      className={buttonVariants({ variant: "ghost", className: "text-destructive" })}
+    >
+      {MESSAGES.reportResponse}
+    </Link>
+  );
+}
 
 export function ReceivedResponseDialog({
   surveyId,
@@ -105,21 +128,7 @@ export function ReceivedResponseDialog({
               {screenshotQuery.error.message}
             </p>
           )}
-          {/* shortcut: 신고 버튼 동작은 M-30·S-51 구현 때 연결한다. */}
-          {(response.reportId || response.canReport) && (
-            <Button
-              variant="ghost"
-              className={
-                !response.reportId && response.canReport
-                  ? "text-destructive"
-                  : "text-foreground-secondary"
-              }
-            >
-              {!response.reportId && response.canReport
-                ? MESSAGES.reportResponse
-                : MESSAGES.reportHistory}
-            </Button>
-          )}
+          <ReportAction surveyId={surveyId} response={response} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

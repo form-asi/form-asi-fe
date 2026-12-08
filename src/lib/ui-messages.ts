@@ -17,6 +17,13 @@ export const UI_MESSAGES = {
   myHelpTime: "내 도움시간",
   helpTimeUnit: "분",
   retry: "다시 시도",
+  imageUpload: {
+    type: "JPG, PNG 이미지만 첨부할 수 있어요",
+    size: "10MB 이하의 이미지를 첨부해 주세요",
+    empty: "빈 파일은 첨부할 수 없어요",
+    failed: "이미지를 업로드하지 못했어요. 다시 시도해주세요.",
+    invalidResponse: "UNKNOWN_ERROR",
+  },
   toast: {
     saved: "저장했어요",
     surveyPublished: "설문을 올렸어요",

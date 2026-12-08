@@ -1,6 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useRef } from "react";
 import { type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
@@ -17,7 +17,8 @@ import { UI_MESSAGES } from "@/lib/ui-messages";
 function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
   const router = useRouter();
   const responsesQuery = useReceivedResponses(surveyId);
-  const [selectedResponseId, setSelectedResponseId] = useState<number | null>(null);
+  // 신고 화면에서 돌아올 때 같은 응답 상세 창을 다시 열 수 있게 선택을 주소에 둔다.
+  const selectedResponseId = Number(useSearchParams().get("response"));
   const refreshedScreenshots = useRef(false);
   function handleExpiredScreenshot() {
     if (refreshedScreenshots.current) return;
@@ -55,7 +56,11 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
               <ReceivedResponseCard
                 response={response}
                 onImageError={handleExpiredScreenshot}
-                onViewResponse={() => setSelectedResponseId(response.responseId)}
+                onViewResponse={() =>
+                  router.replace(ROUTES.receivedResponse(surveyId, response.responseId), {
+                    scroll: false,
+                  })
+                }
               />
             </li>
           ))}
@@ -69,7 +74,7 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
           surveyId={surveyId}
           response={selectedResponse}
           onImageError={handleExpiredScreenshot}
-          onClose={() => setSelectedResponseId(null)}
+          onClose={() => router.replace(ROUTES.receivedResponses(surveyId), { scroll: false })}
         />
       )}
     </>

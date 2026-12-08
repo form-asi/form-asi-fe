@@ -8,16 +8,13 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useCreateScreenshotUpload, useSubmit } from "@/api/generated/endpoints/survey/survey";
 import { SurveySubmitResponseStatus } from "@/api/generated/models";
+import { getImageContentType, uploadImage } from "@/api/image-upload";
 import { invalidateSurveyQueries } from "@/api/invalidate-survey-queries";
 import { type ResponseId, type SurveyId } from "@/api/survey-response";
 import { showParticipationNotice } from "@/features/explore/components/participation-notice";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
+import { parseCertificationResult } from "@/features/explore/lib/certification-response";
 import {
-  parseCertificationResult,
-  uploadCertificationScreenshot,
-} from "@/features/explore/lib/certification-response";
-import {
-  SCREENSHOT_TYPES,
   type SurveyCertificationValues,
   surveyCertificationSchema,
 } from "@/features/explore/survey-certification-schema";
@@ -54,16 +51,15 @@ export function useSurveyCertification(
     if (submitting.current || responseId === undefined) return;
     submitting.current = true;
     try {
-      const contentType = SCREENSHOT_TYPES.find(
-        (mimeType) => mimeType === submission.screenshot.type,
-      );
-      if (!contentType) throw new Error(MESSAGES.certification.screenshotType);
       const upload = await uploadMutation.mutateAsync({
         surveyId,
         responseId,
-        data: { contentType, sizeBytes: submission.screenshot.size },
+        data: {
+          contentType: getImageContentType(submission.screenshot),
+          sizeBytes: submission.screenshot.size,
+        },
       });
-      const objectKey = await uploadCertificationScreenshot(upload, submission.screenshot);
+      const objectKey = await uploadImage(upload, submission.screenshot);
       const response = await submitMutation.mutateAsync({
         surveyId,
         responseId,
