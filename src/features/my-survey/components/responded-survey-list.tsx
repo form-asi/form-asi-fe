@@ -59,9 +59,13 @@ function RespondedSurveyResults({ filter }: { filter: ResponseFilter }) {
     return (
       <EmptyState
         {...MESSAGES.respondedEmpty[filter]}
+        appearance="plain"
         action={
           showParticipate
-            ? { label: MESSAGES.participate, onClick: () => router.push(ROUTES.explore) }
+            ? {
+                label: MESSAGES.participate,
+                onClick: () => router.push(ROUTES.explore),
+              }
             : undefined
         }
       />
