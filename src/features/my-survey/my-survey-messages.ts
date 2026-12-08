@@ -95,4 +95,26 @@ export const MY_SURVEY_MESSAGES = {
     },
     backToResponses: "받은 응답 보기",
   },
+  reportDetail: {
+    title: "신고 내역 상세",
+    loading: "신고 내역을 불러오고 있어요",
+    pendingNotice: "운영진이 신고 내용을 확인하고 있어요. 결과가 나오면 알림으로 알려 드릴게요.",
+    reportedAt: "신고 접수 시각",
+    status: "처리 상태",
+    statusLabels: {
+      PENDING_REVIEW: "확인 대기",
+      RECLAIMED: "반환 완료",
+      REJECTED: "반려",
+      CANCELED: "신고 취소",
+    },
+    target: "신고 대상",
+    survey: "신고된 설문",
+    submittedAt: (dateTime: string) => `${dateTime} 응답 제출`,
+    reason: "신고 사유",
+    details: "자세한 신고 사유",
+    evidence: "신고 스크린샷",
+    evidenceImage: (order: number) => `신고 스크린샷 ${order} 원본 보기`,
+    inquiry:
+      "추가 문의사항이 있으시면 문의하기를 통해 메일을 보내 주세요. 운영진이 확인한 뒤 메일로 알려 드려요.",
+  },
 } as const;
