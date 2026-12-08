@@ -49,6 +49,7 @@ import type {
   BaseResponseSurveySubmitResponse,
   BaseResponseSurveyTargetIncreaseQuoteResponse,
   BaseResponseSurveyTargetIncreaseResponse,
+  BaseResponseTodaySurveyRecommendationsResponse,
   ExploreParams,
   MySurveyResponsesParams,
   QuoteTargetIncreaseParams,
@@ -101,7 +102,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getExploreUrl = (params?: ExploreParams,) => {
+export const getHideRecommendationUrl = (surveyId: number,) => {
+
+
+
+
+  return `/api/v1/surveys/${surveyId}/recommendation-hidden`
+}
+
+/**
+ * 해당 설문을 내 홈 추천에서 영구히 숨기고 남은 후보를 추천 목록 뒤에 채웁니다.
+ * 갱신된 추천과 목표 진행률을 반환합니다. 이미 숨긴 설문을 다시 요청해도 현재 홈 데이터를 반환합니다.
+ * @summary 홈 추천 설문 숨김
+ */
+export const hideRecommendation = async (surveyId: number, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseTodaySurveyRecommendationsResponse> => {
+
+  return fetcher<BaseResponseTodaySurveyRecommendationsResponse>(getHideRecommendationUrl(surveyId),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+);}
+
+
+
+
+
+export const getHideRecommendationMutationKey = () => ['hideRecommendation'] as const;
+
+export const getHideRecommendationMutationOptions = <TError = BaseResponseTodaySurveyRecommendationsResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hideRecommendation>>, TError,HideRecommendationMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof hideRecommendation>>, TError,HideRecommendationMutationVariables, TContext> => {
+
+const mutationKey = getHideRecommendationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof hideRecommendation>>, HideRecommendationMutationVariables> = (props) => {
+          const {surveyId} = props ?? {};
+
+          return  hideRecommendation(surveyId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HideRecommendationMutationResult = NonNullable<Awaited<ReturnType<typeof hideRecommendation>>>
+
+    export type HideRecommendationMutationError = BaseResponseTodaySurveyRecommendationsResponse
+    export type HideRecommendationMutationVariables = {surveyId: number}
+
+    /**
+ * 해당 설문을 내 홈 추천에서 영구히 숨기고 남은 후보를 추천 목록 뒤에 채웁니다.
+ * 갱신된 추천과 목표 진행률을 반환합니다. 이미 숨긴 설문을 다시 요청해도 현재 홈 데이터를 반환합니다.
+ * @summary 홈 추천 설문 숨김
+ */
+export const useHideRecommendation = <TError = BaseResponseTodaySurveyRecommendationsResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hideRecommendation>>, TError,HideRecommendationMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof hideRecommendation>>,
+        TError,
+        HideRecommendationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getHideRecommendationMutationOptions(options), queryClient);
+    }
+    export const getExploreUrl = (params?: ExploreParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1624,6 +1702,129 @@ export function useReceivedResponseScreenshot<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getReceivedResponseScreenshotQueryOptions(surveyId,responseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getTodayRecommendationsUrl = () => {
+
+
+
+
+  return `/api/v1/surveys/recommendations/today`
+}
+
+/**
+ * 한국 시간 기준으로 추천 설문을 최대 10개 선정하고 당일 추천 순서를 유지합니다.
+ * 기본 목표는 앞 3개입니다. 지급 예정 시간이 15분 미만이면 순서대로 최대 5개까지 담습니다.
+ * 오늘 확정된 목표 설문은 완료로 표시합니다. 오늘 전체 적립 시간에는 목표 밖 응답도 포함합니다.
+ * @summary 오늘의 추천 설문 조회
+ */
+export const todayRecommendations = async ( options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseTodaySurveyRecommendationsResponse> => {
+
+  return fetcher<BaseResponseTodaySurveyRecommendationsResponse>(getTodayRecommendationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getTodayRecommendationsQueryKey = () => {
+    return [
+    `/api/v1/surveys/recommendations/today`
+    ] as const;
+    }
+
+
+export const getTodayRecommendationsQueryOptions = <TData = Awaited<ReturnType<typeof todayRecommendations>>, TError = BaseResponseTodaySurveyRecommendationsResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof todayRecommendations>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTodayRecommendationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof todayRecommendations>>> = ({ signal }) => todayRecommendations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof todayRecommendations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TodayRecommendationsQueryResult = NonNullable<Awaited<ReturnType<typeof todayRecommendations>>>
+export type TodayRecommendationsQueryError = BaseResponseTodaySurveyRecommendationsResponse
+
+
+/**
+ * 한국 시간 기준으로 추천 설문을 최대 10개 선정하고 당일 추천 순서를 유지합니다.
+ * 기본 목표는 앞 3개입니다. 지급 예정 시간이 15분 미만이면 순서대로 최대 5개까지 담습니다.
+ * 오늘 확정된 목표 설문은 완료로 표시합니다. 오늘 전체 적립 시간에는 목표 밖 응답도 포함합니다.
+ * @summary 오늘의 추천 설문 조회
+ */
+export function useTodayRecommendations<TData = Awaited<ReturnType<typeof todayRecommendations>>, TError = BaseResponseTodaySurveyRecommendationsResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof todayRecommendations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof todayRecommendations>>,
+          TError,
+          Awaited<ReturnType<typeof todayRecommendations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 한국 시간 기준으로 추천 설문을 최대 10개 선정하고 당일 추천 순서를 유지합니다.
+ * 기본 목표는 앞 3개입니다. 지급 예정 시간이 15분 미만이면 순서대로 최대 5개까지 담습니다.
+ * 오늘 확정된 목표 설문은 완료로 표시합니다. 오늘 전체 적립 시간에는 목표 밖 응답도 포함합니다.
+ * @summary 오늘의 추천 설문 조회
+ */
+export function useTodayRecommendations<TData = Awaited<ReturnType<typeof todayRecommendations>>, TError = BaseResponseTodaySurveyRecommendationsResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof todayRecommendations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof todayRecommendations>>,
+          TError,
+          Awaited<ReturnType<typeof todayRecommendations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 한국 시간 기준으로 추천 설문을 최대 10개 선정하고 당일 추천 순서를 유지합니다.
+ * 기본 목표는 앞 3개입니다. 지급 예정 시간이 15분 미만이면 순서대로 최대 5개까지 담습니다.
+ * 오늘 확정된 목표 설문은 완료로 표시합니다. 오늘 전체 적립 시간에는 목표 밖 응답도 포함합니다.
+ * @summary 오늘의 추천 설문 조회
+ */
+export function useTodayRecommendations<TData = Awaited<ReturnType<typeof todayRecommendations>>, TError = BaseResponseTodaySurveyRecommendationsResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof todayRecommendations>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 한국 시간 기준으로 추천 설문을 최대 10개 선정하고 당일 추천 순서를 유지합니다.
+ * 기본 목표는 앞 3개입니다. 지급 예정 시간이 15분 미만이면 순서대로 최대 5개까지 담습니다.
+ * 오늘 확정된 목표 설문은 완료로 표시합니다. 오늘 전체 적립 시간에는 목표 밖 응답도 포함합니다.
+ * @summary 오늘의 추천 설문 조회
+ */
+export function useTodayRecommendations<TData = Awaited<ReturnType<typeof todayRecommendations>>, TError = BaseResponseTodaySurveyRecommendationsResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof todayRecommendations>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTodayRecommendationsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
