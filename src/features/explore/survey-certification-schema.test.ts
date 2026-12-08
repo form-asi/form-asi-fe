@@ -1,16 +1,12 @@
 import { expect, test } from "bun:test";
-import {
-  SCREENSHOT_MAX_BYTES,
-  screenshotSchema,
-  surveyCertificationSchema,
-} from "./survey-certification-schema";
+import { IMAGE_MAX_BYTES } from "@/api/image-upload";
+import { screenshotSchema, surveyCertificationSchema } from "./survey-certification-schema";
 
 test("JPG·PNG만 허용하고 빈 파일·10MB 초과·누락을 거절", () => {
   for (const type of ["image/jpeg", "image/png"]) {
     expect(
-      screenshotSchema.safeParse(
-        new File([new Uint8Array(SCREENSHOT_MAX_BYTES)], "proof", { type }),
-      ).success,
+      screenshotSchema.safeParse(new File([new Uint8Array(IMAGE_MAX_BYTES)], "proof", { type }))
+        .success,
     ).toBe(true);
   }
   for (const file of [
@@ -19,7 +15,7 @@ test("JPG·PNG만 허용하고 빈 파일·10MB 초과·누락을 거절", () =>
     "proof.png",
     new File(["x"], "proof.png", { type: "image/gif" }),
     new File([], "proof.png", { type: "image/png" }),
-    new File([new Uint8Array(SCREENSHOT_MAX_BYTES + 1)], "proof.jpg", { type: "image/jpeg" }),
+    new File([new Uint8Array(IMAGE_MAX_BYTES + 1)], "proof.jpg", { type: "image/jpeg" }),
   ]) {
     expect(screenshotSchema.safeParse(file).success).toBe(false);
   }

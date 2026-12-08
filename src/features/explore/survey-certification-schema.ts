@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { SurveySubmitRequestPerceivedDuration } from "@/api/generated/models";
+import { createImageFileSchema } from "@/api/image-upload";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
 
 const MESSAGES = EXPLORE_MESSAGES.certification;
-export const SCREENSHOT_MAX_BYTES = 10 * 1024 * 1024;
-export const SCREENSHOT_TYPES = ["image/jpeg", "image/png"] as const;
 
 export const PERCEIVED_DURATION_OPTIONS = [
   { code: SurveySubmitRequestPerceivedDuration.MUCH_LONGER, label: "훨씬 길었어요" },
@@ -15,17 +14,7 @@ export const PERCEIVED_DURATION_OPTIONS = [
   { code: SurveySubmitRequestPerceivedDuration.UNSURE, label: "모르겠어요" },
 ] as const;
 
-export const screenshotSchema = z
-  .custom<File>(
-    (file) => typeof File !== "undefined" && file instanceof File,
-    MESSAGES.screenshotRequired,
-  )
-  .refine(
-    (file) => SCREENSHOT_TYPES.some((mimeType) => mimeType === file.type),
-    MESSAGES.screenshotType,
-  )
-  .refine((file) => file.size > 0, MESSAGES.emptyScreenshot)
-  .refine((file) => file.size <= SCREENSHOT_MAX_BYTES, MESSAGES.screenshotSize);
+export const screenshotSchema = createImageFileSchema(MESSAGES.screenshotRequired);
 
 export const surveyCertificationSchema = z.object({
   screenshot: screenshotSchema,
