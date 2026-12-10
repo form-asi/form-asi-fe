@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useQuoteTargetIncrease } from "@/api/generated/endpoints/survey/survey";
+import { useMe } from "@/api/generated/endpoints/user/user";
 import { EmptyState } from "@/components/common/empty-state";
 import { FormField } from "@/components/common/form-field";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
@@ -33,6 +34,7 @@ export function AddRespondentsSheet({
 }) {
   const submitting = useRef(false);
   const { addMutation } = useSurveyRecruitment();
+  const currentUserQuery = useMe();
   const form = useForm<AddRespondentsValues>({
     resolver: zodResolver(addRespondentsSchema),
     defaultValues: { respondentCount: 1 },
@@ -54,6 +56,10 @@ export function AddRespondentsSheet({
     },
   );
   const quote = quoteQuery.data;
+  const cachedBalance = currentUserQuery.data?.data?.helpTimeMinutes;
+  const helpTimeBalance =
+    quote?.availableMinutes ??
+    (typeof cachedBalance === "number" && Number.isFinite(cachedBalance) ? cachedBalance : null);
   const isSubmitting = form.formState.isSubmitting;
   const canAdd =
     validCount &&
@@ -140,21 +146,18 @@ export function AddRespondentsSheet({
                     <RespondentStepperControl field={field} controlProps={controlProps} />
                   )}
                 />
-                {quoteQuery.isError ? (
+                <SurveyHelpTimeSummary
+                  helpTimeBalance={helpTimeBalance}
+                  requiredHelpTime={quote?.requiredMinutes ?? null}
+                  missingHelpTime={quote?.shortageMinutes ?? 0}
+                  balanceFirst
+                />
+                {quoteQuery.isError && (
                   <EmptyState
                     title={UI_MESSAGES.emptyState.loadFailed.title}
                     description={quoteQuery.error.message}
                     action={{ label: UI_MESSAGES.retry, onClick: () => void quoteQuery.refetch() }}
                   />
-                ) : quote ? (
-                  <SurveyHelpTimeSummary
-                    helpTimeBalance={quote.availableMinutes}
-                    requiredHelpTime={quote.requiredMinutes}
-                    missingHelpTime={quote.shortageMinutes}
-                    balanceFirst
-                  />
-                ) : (
-                  <LoadingSpinner label={MESSAGES.loading} />
                 )}
                 {quote && quote.availableMinutes < 0 && (
                   <p role="status" className="text-label-md text-destructive">

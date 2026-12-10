@@ -1,3 +1,5 @@
+import { LoadingSpinner } from "@/components/common/loading-spinner";
+import { MY_SURVEY_MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { SURVEY_REGISTER_MESSAGES as REGISTER_MESSAGES } from "@/features/my-survey/register/survey-register-messages";
 import { formatHelpTime } from "@/lib/format-help-time";
 import { cn } from "@/lib/utils";
@@ -9,8 +11,8 @@ export function SurveyHelpTimeSummary({
   costFormula,
   balanceFirst = false,
 }: {
-  helpTimeBalance: number;
-  requiredHelpTime: number;
+  helpTimeBalance: number | null;
+  requiredHelpTime: number | null;
   missingHelpTime?: number;
   costFormula?: string;
   balanceFirst?: boolean;
@@ -29,7 +31,14 @@ export function SurveyHelpTimeSummary({
             </span>
           )}
           <span className="text-title-lg font-semibold whitespace-nowrap">
-            {formatHelpTime(requiredHelpTime)}
+            {requiredHelpTime === null ? (
+              <LoadingSpinner
+                label={MY_SURVEY_MESSAGES.loading}
+                className="h-lh p-0 [&>svg]:size-4"
+              />
+            ) : (
+              formatHelpTime(requiredHelpTime)
+            )}
           </span>
         </span>
       </div>
@@ -38,7 +47,14 @@ export function SurveyHelpTimeSummary({
       >
         <span className="shrink-0">{REGISTER_MESSAGES.myHelpTime}</span>
         <span className="ml-auto text-label-lg font-medium whitespace-nowrap">
-          {formatHelpTime(helpTimeBalance)}
+          {helpTimeBalance === null ? (
+            <LoadingSpinner
+              label={MY_SURVEY_MESSAGES.loading}
+              className="h-lh p-0 [&>svg]:size-4"
+            />
+          ) : (
+            formatHelpTime(helpTimeBalance)
+          )}
         </span>
       </div>
       {missingHelpTime > 0 && (
