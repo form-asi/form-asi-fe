@@ -3,11 +3,19 @@ import { MyHelpTimeFilter } from "@/api/generated/models";
 export const HELP_TIME_REASONS = {
   signupBonus: "SIGNUP_BONUS_GRANTED",
   surveyRegistered: "SURVEY_REGISTERED",
+  surveyTargetIncreased: "SURVEY_TARGET_INCREASED",
+  surveyResponseConfirmed: "SURVEY_RESPONSE_CONFIRMED",
+  surveyCloseRefund: "SURVEY_CLOSE_REFUND",
+  surveySlotExpiredRefund: "SURVEY_SLOT_EXPIRED_REFUND",
 } as const;
 
 export const HELP_TIME_REASON_LABELS = new Map<string, string>([
-  [HELP_TIME_REASONS.signupBonus, "가입 혜택"],
-  [HELP_TIME_REASONS.surveyRegistered, "설문 등록"],
+  [HELP_TIME_REASONS.signupBonus, "신규 가입 혜택 지급"],
+  [HELP_TIME_REASONS.surveyRegistered, "설문 등록으로 사용"],
+  [HELP_TIME_REASONS.surveyTargetIncreased, "인원 늘리기로 사용"],
+  [HELP_TIME_REASONS.surveyResponseConfirmed, "설문 응답으로 쌓임"],
+  [HELP_TIME_REASONS.surveyCloseRefund, "마감으로 돌려받음"],
+  [HELP_TIME_REASONS.surveySlotExpiredRefund, "마감으로 돌려받음"],
 ]);
 
 export const HELP_TIME_FILTER_OPTIONS = [
