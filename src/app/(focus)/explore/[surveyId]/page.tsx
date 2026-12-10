@@ -1,15 +1,12 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
 import { SurveyDetail } from "@/features/explore/survey-detail";
+import { requireRouteId } from "@/lib/route-params";
 
 async function SurveyDetailRoute({ params }: PageProps<"/explore/[surveyId]">) {
   const { surveyId } = await params;
-  const parsedSurveyId = Number(surveyId);
-  if (!/^\d+$/.test(surveyId) || !Number.isSafeInteger(parsedSurveyId) || parsedSurveyId <= 0) {
-    notFound();
-  }
+  const parsedSurveyId = requireRouteId(surveyId);
   return <SurveyDetail surveyId={parsedSurveyId} />;
 }
 
