@@ -23,7 +23,7 @@ export type ResponseFilter = MySurveyResponsesStatus;
 export function getResponsePresentation(response: RespondedSurvey) {
   switch (response.status) {
     case MySurveyResponseStatus.ACCEPTED:
-      return { label: MESSAGES.earnedTime(response.paidMinutes), className: "text-brand" };
+      return { label: MESSAGES.earnedTime(response.paidMinutes), className: "text-foreground" };
     case MySurveyResponseStatus.IN_PROGRESS:
       return { label: MESSAGES.responseStates.inProgress, className: "text-info" };
     case MySurveyResponseStatus.NOT_ACCEPTED:

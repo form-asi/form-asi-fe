@@ -66,11 +66,7 @@ export function SurveyDetail({ surveyId }: { surveyId: SurveyId }) {
       data-slot="survey-detail"
       className="flex h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-0 flex-col"
     >
-      <AppHeader
-        title={MESSAGES.detailTitle}
-        back={{ onBack: () => router.back() }}
-        rightSlot={<CurrentHelpTime />}
-      />
+      <AppHeader back={{ onBack: () => router.back() }} rightSlot={<CurrentHelpTime />} />
       <SurveyDetailResult surveyId={surveyId} />
     </div>
   );

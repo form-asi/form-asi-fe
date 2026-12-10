@@ -28,8 +28,8 @@ export function ReceivedResponseCard({
         <time dateTime={response.submittedAt} className="text-left">
           {dayjs(response.submittedAt).format("YYYY.MM.DD HH:mm")}
         </time>
+        <span className="w-full truncate text-foreground">{response.nickname}</span>
       </div>
-      <span className="w-full truncate text-label-md">{response.nickname}</span>
       <div className="h-30 w-full">
         <ResponseScreenshot
           key={response.screenshotUrl}

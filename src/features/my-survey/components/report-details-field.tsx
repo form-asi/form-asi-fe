@@ -28,6 +28,7 @@ export function ReportDetailsField({
           {...controlProps}
           maxLength={REPORT_TEXT_LIMIT}
           placeholder={MESSAGES.detailsPlaceholder}
+          className="resize-none"
           disabled={disabled}
         />
       )}

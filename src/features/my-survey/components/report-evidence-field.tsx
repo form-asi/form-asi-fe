@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 import { IMAGE_TYPES } from "@/api/image-upload";
-import CircleCloseIcon from "@/assets/icons/circle-close.svg";
+import CloseIcon from "@/assets/icons/close.svg";
 import PlusIcon from "@/assets/icons/plus.svg";
 import { type FieldControlProps, FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
@@ -48,9 +48,9 @@ function EvidenceThumbnail({
         aria-label={MESSAGES.removeEvidence(order)}
         disabled={disabled}
         onClick={onRemove}
-        className="absolute top-2 right-2"
+        className="absolute top-1 right-1 size-5 rounded-full bg-background"
       >
-        <CircleCloseIcon className="size-4" />
+        <CloseIcon className="size-4" />
       </Button>
     </li>
   );

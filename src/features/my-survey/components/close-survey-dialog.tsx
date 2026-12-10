@@ -3,6 +3,7 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { useSurveyRecruitment } from "@/features/my-survey/hooks/use-my-surveys";
 import { type RegisteredSurvey } from "@/features/my-survey/lib/my-survey-response";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
+import { SURVEY_REGISTER_MESSAGES } from "@/features/my-survey/register/survey-register-messages";
 
 export function CloseSurveyDialog({
   survey,
@@ -24,11 +25,12 @@ export function CloseSurveyDialog({
       description={
         <ul className="list-disc pl-5 text-label-md leading-relaxed">
           <li>{MESSAGES.refundNotice(survey.recruitment.remainingCount, estimatedRefund)}</li>
-          <li>{MESSAGES.pendingResponseNotice}</li>
+          <li>{MESSAGES.pendingResponseNotice(survey.recruitment.inProgressCount)}</li>
           <li>{MESSAGES.reopenNotice}</li>
         </ul>
       }
-      confirmLabel={MESSAGES.confirm}
+      confirmLabel={MESSAGES.closeConfirm}
+      cancelLabel={SURVEY_REGISTER_MESSAGES.cancel}
       dismissOnBackdrop
       onConfirm={async () => {
         const response = await closeMutation.mutateAsync({ surveyId: survey.surveyId });

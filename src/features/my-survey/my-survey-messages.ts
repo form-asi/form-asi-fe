@@ -11,13 +11,13 @@ export const MY_SURVEY_MESSAGES = {
   earlyClose: "조기 마감",
   completed: "모집 완료",
   statusLabels: { OPEN: "모집중", GOAL_REACHED: "모집완료", CLOSED: "모집완료" },
-  closeTitle: "설문을 마감할까요?",
+  closeTitle: "설문을 조기 마감할까요?",
   refundNotice: (count: number, minutes: number) =>
-    `채워지지 않은 ${count}명의 도움 시간 ${minutes}분이 반환돼요.`,
-  pendingResponseNotice:
-    "이미 응답을 시작한 분이 있으면, 그분이 설문을 완료한 후 시간이 지급된 후 마감돼요.",
+    `빈자리 ${count}명의 도움 시간 ${minutes}분을 돌려드려요.`,
+  pendingResponseNotice: (count: number) =>
+    `참여 중인 ${count}명이 제한 시간 안에 제출하면 인정돼요. 제출하지 않으면 그 시간도 돌려드려요.`,
   reopenNotice: "마감 후에도 인원 추가로 설문을 다시 열 수 있어요.",
-  confirm: "확인",
+  closeConfirm: "마감하기",
   addRespondents: "인원 추가",
   additionalCount: "추가 인원",
   addCount: (count: number | "") => `${count || 0}명 추가하기`,
@@ -53,8 +53,9 @@ export const MY_SURVEY_MESSAGES = {
   },
   receivedEmpty: {
     title: "아직 받은 응답이 없어요",
-    description: "응답이 완료되면 이곳에서 확인할 수 있어요",
   },
+  receivedNotice:
+    "받은 응답은 자동으로 인정돼요.\n문제가 있으면 응답을 받은 후 7일 안에 신고할 수 있어요.",
   surveyNotFound: {
     title: "설문을 찾을 수 없어요",
     description: "내 설문 목록에서 다시 확인해 주세요",
@@ -62,7 +63,7 @@ export const MY_SURVEY_MESSAGES = {
   newResponse: "신규",
   screenshot: "설문 완료 인증 이미지",
   imageFailed: "이미지를 불러오지 못했어요",
-  viewOriginal: "원본 보기",
+  viewOriginal: "크게 보기",
   closeResponse: "응답 상세 닫기",
   responseDetail: "응답 상세",
   reportResponse: "신고하기",

@@ -47,26 +47,33 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
   return (
     <>
       <div className="rounded-sm bg-muted p-2.5">
-        <RecruitmentSummary survey={survey} showAnsweringCount={false} />
+        <RecruitmentSummary survey={survey} />
       </div>
       {responses.length ? (
-        <ul className="grid grid-cols-2 gap-4">
-          {responses.map((response) => (
-            <li key={response.responseId} className="min-w-0">
-              <ReceivedResponseCard
-                response={response}
-                onImageError={handleExpiredScreenshot}
-                onViewResponse={() =>
-                  router.replace(ROUTES.receivedResponse(surveyId, response.responseId), {
-                    scroll: false,
-                  })
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="mx-1 text-label-md whitespace-pre-line text-foreground-tertiary">
+            {MESSAGES.receivedNotice}
+          </p>
+          <ul className="grid grid-cols-2 gap-4">
+            {responses.map((response) => (
+              <li key={response.responseId} className="min-w-0">
+                <ReceivedResponseCard
+                  response={response}
+                  onImageError={handleExpiredScreenshot}
+                  onViewResponse={() =>
+                    router.replace(ROUTES.receivedResponse(surveyId, response.responseId), {
+                      scroll: false,
+                    })
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
-        <EmptyState {...MESSAGES.receivedEmpty} />
+        <p className="mt-16 text-center text-body-md text-foreground-secondary">
+          {MESSAGES.receivedEmpty.title}
+        </p>
       )}
       {selectedResponse && (
         <ReceivedResponseDialog
@@ -88,7 +95,7 @@ export function ReceivedResponses({ surveyId }: { surveyId: SurveyId }) {
         back={{ href: ROUTES.mySurvey }}
         rightSlot={<CurrentHelpTime />}
       />
-      <div className="flex flex-col gap-4 p-page-inset">
+      <div className="flex flex-col gap-4 px-page-inset pb-page-inset">
         <ReceivedResponseList surveyId={surveyId} />
       </div>
     </>

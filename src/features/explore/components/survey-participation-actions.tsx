@@ -42,7 +42,9 @@ export function SurveyParticipationActions({
       data-slot="survey-participation-actions"
       className="flex shrink-0 flex-col gap-2 bg-background px-page-inset py-cta-inset"
     >
-      {notice && <p className="text-caption-lg text-foreground-tertiary">{notice}</p>}
+      {notice && (
+        <p className="text-caption-lg whitespace-pre-line text-foreground-tertiary">{notice}</p>
+      )}
       <Button
         type="button"
         size="lg"
