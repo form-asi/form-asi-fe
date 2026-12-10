@@ -39,8 +39,18 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
   useEffect(() => {
     if (surveyQuery.isFetching || surveyQuery.isError || isSubmitting || !entryNotice) return;
     showParticipationNotice(entryNotice);
-    router.replace(ROUTES.surveyDetail(surveyId));
-  }, [entryNotice, isSubmitting, surveyQuery.isFetching, surveyQuery.isError, router, surveyId]);
+    router.replace(
+      `${ROUTES.surveyDetail(surveyId)}?${new URLSearchParams({ returnTo: returnRoute })}`,
+    );
+  }, [
+    entryNotice,
+    isSubmitting,
+    surveyQuery.isFetching,
+    surveyQuery.isError,
+    router,
+    surveyId,
+    returnRoute,
+  ]);
 
   function handleLeaveCertification() {
     if (isSubmitting) return;
@@ -55,7 +65,7 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
       <EmptyState
         title={MESSAGES.notFoundTitle}
         description={MESSAGES.notFoundDescription}
-        action={{ label: MESSAGES.goToList, onClick: () => router.replace(ROUTES.explore) }}
+        action={{ label: MESSAGES.goToList, onClick: () => router.replace(returnRoute) }}
       />
     );
   } else if (surveyQuery.error) {

@@ -1,15 +1,28 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
+import { ExploreFilterChips } from "@/features/explore/components/explore-filter-chips";
+import { ExploreFilterSheet } from "@/features/explore/components/explore-filter-sheet";
 import { SurveyCard } from "@/features/explore/components/survey-card";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
 import { useExploreSurveys } from "@/features/explore/hooks/use-explore-surveys";
+import {
+  type ExploreFilter,
+  getExploreFilterRoute,
+  isDefaultExploreFilter,
+  parseExploreFilter,
+} from "@/features/explore/lib/explore-filter";
 import { UI_MESSAGES } from "@/lib/ui-messages";
 
-function ExploreResults() {
-  const { surveysQuery, profileOptionsQuery } = useExploreSurveys();
+function ExploreResults({
+  filter,
+  surveysQuery,
+  profileOptionsQuery,
+}: ReturnType<typeof useExploreSurveys> & { filter: ExploreFilter }) {
   const error = profileOptionsQuery.error ?? surveysQuery.error;
   const canKeepSurveys =
     surveysQuery.isFetchNextPageError &&
@@ -35,9 +48,14 @@ function ExploreResults() {
   if (!surveysQuery.data || !profileOptionsQuery.data)
     return <LoadingSpinner label={MESSAGES.loadingList} />;
   if (surveysQuery.data.length === 0 && !surveysQuery.hasNextPage) {
+    if (surveysQuery.isPlaceholderData) return null;
     return (
       <div className="p-page-inset">
-        <EmptyState {...UI_MESSAGES.emptyState.noSurveys} />
+        <EmptyState
+          {...(isDefaultExploreFilter(filter)
+            ? UI_MESSAGES.emptyState.noSurveys
+            : UI_MESSAGES.emptyState.noMatches)}
+        />
       </div>
     );
   }
@@ -46,36 +64,76 @@ function ExploreResults() {
       <ul className="divide-y divide-line-subtle">
         {surveysQuery.data.map((survey) => (
           <li key={survey.surveyId}>
-            <SurveyCard survey={survey} profileOptions={profileOptionsQuery.data} />
+            <SurveyCard
+              survey={survey}
+              profileOptions={profileOptionsQuery.data}
+              returnTo={getExploreFilterRoute(filter)}
+            />
           </li>
         ))}
       </ul>
       {surveysQuery.isFetchingNextPage && <LoadingSpinner label={MESSAGES.loadingList} />}
-      {surveysQuery.hasNextPage && !surveysQuery.isFetchingNextPage && (
-        <div className="flex flex-col gap-3 p-page-inset">
-          {surveysQuery.isFetchNextPageError && (
-            <p role="alert" className="text-center text-body-md text-destructive">
-              {surveysQuery.error.message}
-            </p>
-          )}
-          <Button
-            variant="secondary"
-            fullWidth
-            disabled={surveysQuery.isFetching}
-            onClick={() => void surveysQuery.fetchNextPage({ cancelRefetch: false })}
-          >
-            {surveysQuery.isFetchNextPageError ? UI_MESSAGES.retry : MESSAGES.loadMore}
-          </Button>
-        </div>
-      )}
+      {surveysQuery.hasNextPage &&
+        !surveysQuery.isFetchingNextPage &&
+        !surveysQuery.isPlaceholderData && (
+          <div className="flex flex-col gap-3 p-page-inset">
+            {surveysQuery.isFetchNextPageError && (
+              <p role="alert" className="text-center text-body-md text-destructive">
+                {surveysQuery.error.message}
+              </p>
+            )}
+            <Button
+              variant="secondary"
+              fullWidth
+              disabled={surveysQuery.isFetching}
+              onClick={() => void surveysQuery.fetchNextPage({ cancelRefetch: false })}
+            >
+              {surveysQuery.isFetchNextPageError ? UI_MESSAGES.retry : MESSAGES.loadMore}
+            </Button>
+          </div>
+        )}
     </>
   );
 }
 
-export function Explore() {
+function ExploreContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const filter = parseExploreFilter(searchParams);
+  const queries = useExploreSurveys(filter);
+  const [filterOpen, setFilterOpen] = useState(false);
+  function handleApplyFilter(nextFilter: ExploreFilter) {
+    router.replace(getExploreFilterRoute(nextFilter), { scroll: false });
+    setFilterOpen(false);
+  }
   return (
     <div className="pb-4">
-      <ExploreResults />
+      <ExploreFilterChips
+        duration={filter.duration}
+        onSelectDuration={(duration) => handleApplyFilter({ ...filter, duration })}
+        onOpenFilter={() => setFilterOpen(true)}
+        filterOpen={filterOpen}
+      />
+      {queries.surveysQuery.isPlaceholderData && (
+        <LoadingSpinner label={MESSAGES.loadingList} className="py-2" />
+      )}
+      <div aria-busy={queries.surveysQuery.isFetching}>
+        <ExploreResults filter={filter} {...queries} />
+      </div>
+      {filterOpen && (
+        <ExploreFilterSheet
+          filter={filter}
+          onApplyFilter={handleApplyFilter}
+          onClose={() => setFilterOpen(false)}
+        />
+      )}
     </div>
+  );
+}
+export function Explore() {
+  return (
+    <Suspense fallback={<LoadingSpinner label={MESSAGES.loadingList} />}>
+      <ExploreContent />
+    </Suspense>
   );
 }

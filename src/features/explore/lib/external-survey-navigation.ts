@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type SurveyId } from "@/api/survey-response";
+import { getExploreFilterRoute, parseExploreFilter } from "@/features/explore/lib/explore-filter";
 import { ROUTES } from "@/lib/routes";
 
 const PENDING_CERTIFICATION_KEY = "formasi:pending-certification";
@@ -35,6 +36,11 @@ export function consumeExternalSurveyReturn(surveyId: SurveyId) {
 }
 
 export function getCertificationReturnRoute(returnTo: string | null) {
+  if (returnTo?.startsWith(`${ROUTES.explore}?`)) {
+    return getExploreFilterRoute(
+      parseExploreFilter(new URLSearchParams(returnTo.slice(ROUTES.explore.length + 1))),
+    );
+  }
   return (
     [ROUTES.home, ROUTES.explore, ROUTES.mySurvey, ROUTES.mySurveyResponded].find(
       (route) => route === returnTo,

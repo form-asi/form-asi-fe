@@ -11,13 +11,15 @@ import { ROUTES } from "@/lib/routes";
 export function SurveyCard({
   survey,
   profileOptions,
+  returnTo,
 }: {
   survey: ExploreSurveyData;
   profileOptions: ProfileOptions;
+  returnTo: string;
 }) {
   return (
     <Link
-      href={ROUTES.surveyDetail(survey.surveyId)}
+      href={`${ROUTES.surveyDetail(survey.surveyId)}?${new URLSearchParams({ returnTo })}`}
       className="flex min-w-0 flex-col gap-3 px-page-inset py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <div className="flex flex-wrap items-center gap-1.5">
