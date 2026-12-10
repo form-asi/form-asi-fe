@@ -15,7 +15,7 @@ import { getCertificationReturnRoute } from "@/features/explore/lib/external-sur
 import { ROUTES } from "@/lib/routes";
 import { UI_MESSAGES } from "@/lib/ui-messages";
 
-function SurveyDetailResult({ surveyId }: { surveyId: SurveyId }) {
+function SurveyDetailResult({ surveyId, returnTo }: { surveyId: SurveyId; returnTo: string }) {
   const router = useRouter();
   const { surveyQuery, profileOptionsQuery } = useSurveyDetail(surveyId);
   const error = surveyQuery.error ?? profileOptionsQuery.error;
@@ -29,7 +29,7 @@ function SurveyDetailResult({ surveyId }: { surveyId: SurveyId }) {
         <EmptyState
           title={MESSAGES.notFoundTitle}
           description={MESSAGES.notFoundDescription}
-          action={{ label: MESSAGES.goToList, onClick: () => router.replace(ROUTES.explore) }}
+          action={{ label: MESSAGES.goToList, onClick: () => router.replace(returnTo) }}
         />
       </div>
     );
@@ -67,7 +67,7 @@ export function SurveyDetail({ surveyId }: { surveyId: SurveyId }) {
       className="flex h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-0 flex-col"
     >
       <AppHeader back={{ onBack: () => router.back() }} rightSlot={<CurrentHelpTime />} />
-      <SurveyDetailResult surveyId={surveyId} />
+      <SurveyDetailResult surveyId={surveyId} returnTo={returnTo} />
     </div>
   );
 }

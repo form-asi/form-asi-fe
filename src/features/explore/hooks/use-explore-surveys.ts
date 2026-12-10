@@ -1,19 +1,22 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { explore, useExploreInfinite } from "@/api/generated/endpoints/survey/survey";
 import { useProfileOptions } from "@/api/generated/endpoints/user/user";
 import {
   type ProfileOptions,
   parseProfileOptions,
 } from "@/components/domain/profile-form/profile-options-schema";
+import { type ExploreFilter } from "@/features/explore/lib/explore-filter";
 import { type ExploreSurveyData, parseExplorePage } from "@/features/explore/lib/explore-surveys";
 
-export function useExploreSurveys() {
-  const surveysQuery = useExploreInfinite<ExploreSurveyData[], Error>(undefined, {
+export function useExploreSurveys(filter: ExploreFilter) {
+  const surveysQuery = useExploreInfinite<ExploreSurveyData[], Error>(filter, {
     query: {
       initialPageParam: undefined,
+      placeholderData: keepPreviousData,
       queryFn: async ({ pageParam, signal }) => {
-        const response = await explore({ cursor: pageParam }, { signal });
+        const response = await explore({ ...filter, cursor: pageParam }, { signal });
         // 잘못된 페이지가 캐시에 들어가면 다음 커서와 재시도가 깨진다.
         parseExplorePage(response);
         return response;
