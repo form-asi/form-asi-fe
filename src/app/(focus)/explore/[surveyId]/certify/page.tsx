@@ -1,14 +1,12 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
 import { SurveyCertification } from "@/features/explore/survey-certification";
+import { requireRouteId } from "@/lib/route-params";
 
 async function CertificationRoute({ params }: PageProps<"/explore/[surveyId]/certify">) {
   const { surveyId } = await params;
-  const parsedSurveyId = Number(surveyId);
-  if (!/^\d+$/.test(surveyId) || !Number.isSafeInteger(parsedSurveyId) || parsedSurveyId <= 0)
-    notFound();
+  const parsedSurveyId = requireRouteId(surveyId);
   return <SurveyCertification surveyId={parsedSurveyId} />;
 }
 
