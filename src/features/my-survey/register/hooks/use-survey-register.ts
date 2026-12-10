@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { ApiError } from "@/api/fetcher";
 import {
   getExploreInfiniteQueryKey,
-  getMyRegisteredSurveysQueryKey,
+  getMyRegisteredSurveysInfiniteQueryKey,
   useRegister,
 } from "@/api/generated/endpoints/survey/survey";
 import {
@@ -119,7 +119,7 @@ export function useSurveyRegister() {
     await publishMutation.mutateAsync({ data: toSurveyCreateRequest(survey) });
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getMeQueryKey() }),
-      queryClient.invalidateQueries({ queryKey: getMyRegisteredSurveysQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getMyRegisteredSurveysInfiniteQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getExploreInfiniteQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getMyHelpTimeQueryKey() }),
     ]);

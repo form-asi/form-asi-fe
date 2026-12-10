@@ -53,6 +53,7 @@ export function SurveyCard({
         <p className="truncate text-body-md text-foreground-tertiary">{survey.title}</p>
       </div>
       <SurveyRecruitmentProgress
+        appearance="neutral"
         targetRespondentCount={survey.recruitment.targetCount}
         confirmedRespondentCount={survey.recruitment.confirmedCount}
         answeringRespondentCount={survey.recruitment.inProgressCount}

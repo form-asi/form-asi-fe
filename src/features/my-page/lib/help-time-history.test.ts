@@ -35,8 +35,8 @@ test("서버의 내역 순서·잔액을 유지하며 적립·차감 부호와 �
       reasonLabel,
     })),
     [
-      { changeLabel: "−30분", balanceLabel: "−10분", reasonLabel: "설문 등록" },
-      { changeLabel: "+20분", balanceLabel: "20분", reasonLabel: "가입 혜택" },
+      { changeLabel: "−30분", balanceLabel: "−10분", reasonLabel: "설문 등록으로 사용" },
+      { changeLabel: "+20분", balanceLabel: "20분", reasonLabel: "신규 가입 혜택 지급" },
     ],
   );
 });
@@ -108,4 +108,23 @@ test("필수 응답·날짜·금액이 잘못되면 가짜 내역 대신 오류 
       /UNKNOWN_ERROR/,
     );
   }
+});
+
+test("스프린트2 적립·인원 추가·마감 반환 사유 표시", () => {
+  const reasons = [
+    [HELP_TIME_REASONS.surveyResponseConfirmed, "설문 응답으로 쌓임"],
+    [HELP_TIME_REASONS.surveyTargetIncreased, "인원 늘리기로 사용"],
+    [HELP_TIME_REASONS.surveyCloseRefund, "마감으로 돌려받음"],
+    [HELP_TIME_REASONS.surveySlotExpiredRefund, "마감으로 돌려받음"],
+  ] as const;
+  const history = parseHelpTimeHistory({
+    data: {
+      helpTimeMinutes: 30,
+      items: reasons.map(([reason]) => ({ ...transaction, reason })),
+    },
+  });
+  assert.deepEqual(
+    history.entries.map((entry) => entry.reasonLabel),
+    reasons.map(([, label]) => label),
+  );
 });

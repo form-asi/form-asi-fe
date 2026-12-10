@@ -14,16 +14,16 @@ export function RecruitmentSummary({
   const presentation = getRecruitmentPresentation(survey.status);
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-1.5">
         <Badge
           className={cn(
-            "h-5.5 rounded-[--spacing(1)] px-1.5 text-label-sm font-normal",
+            "h-5.5 rounded-[--spacing(1)] px-1.5 text-label-sm font-medium",
             presentation.badgeClass,
           )}
         >
           {presentation.label}
         </Badge>
-        <h2 className="min-w-0 truncate text-label-lg font-semibold" title={survey.title}>
+        <h2 className="min-w-0 truncate text-body-md font-medium" title={survey.title}>
           {survey.title}
         </h2>
       </div>

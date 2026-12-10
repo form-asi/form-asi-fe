@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { type UseFormReturn } from "react-hook-form";
-import CircleCloseIcon from "@/assets/icons/circle-close.svg";
+import CloseIcon from "@/assets/icons/close.svg";
 import PlusIcon from "@/assets/icons/plus.svg";
 import { type FieldControlProps, FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {
   type SurveyCertificationValues,
   screenshotSchema,
 } from "@/features/explore/survey-certification-schema";
+import { cn } from "@/lib/utils";
 
 const MESSAGES = EXPLORE_MESSAGES.certification;
 
@@ -34,7 +35,7 @@ function ScreenshotInput({
   }, [screenshot, hasPreview]);
 
   return (
-    <div className="relative">
+    <div className={cn("relative", hasPreview && "w-[calc((100%-var(--spacing)*3)/2)]")}>
       <input
         ref={inputRef}
         type="file"
@@ -54,12 +55,19 @@ function ScreenshotInput({
         aria-label={hasPreview ? MESSAGES.replaceScreenshot : MESSAGES.chooseScreenshot}
         aria-describedby={controlProps["aria-describedby"]}
         onClick={() => inputRef.current?.click()}
-        className="flex h-35.75 w-full items-center justify-center overflow-hidden rounded-sm border border-dashed border-line-strong outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        className={cn(
+          "flex h-35 w-full items-center justify-center overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+          !hasPreview && "border border-dashed border-line-strong",
+        )}
       >
         {hasPreview ? (
           // Blob 미리보기는 선택한 로컬 파일이며 Next 이미지 최적화 대상이 아니다.
           // eslint-disable-next-line @next/next/no-img-element
-          <img ref={imageRef} alt={MESSAGES.screenshot} className="size-full object-contain" />
+          <img
+            ref={imageRef}
+            alt={MESSAGES.screenshot}
+            className="size-full object-cover object-top"
+          />
         ) : (
           <PlusIcon className="size-6" />
         )}
@@ -72,9 +80,9 @@ function ScreenshotInput({
           aria-label={MESSAGES.removeScreenshot}
           disabled={disabled}
           onClick={() => onSelectScreenshot(undefined)}
-          className="absolute top-2 right-2"
+          className="absolute top-1 right-1 size-5 rounded-full bg-background"
         >
-          <CircleCloseIcon className="size-4" />
+          <CloseIcon className="size-4" />
         </Button>
       )}
     </div>

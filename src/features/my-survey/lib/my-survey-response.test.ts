@@ -1,16 +1,40 @@
 import { expect, test } from "bun:test";
 import {
   type MyRegisteredSurveyResponse,
-  type MySurveyResponse,
   type ReceivedSurveyResponsesResponse,
   type SurveyTargetIncreaseQuoteResponse,
 } from "@/api/generated/models";
 import {
   parseReceivedResponses,
-  parseRegisteredSurveys,
-  parseRespondedSurveys,
+  parseRegisteredSurveysPage,
+  parseRespondedSurveysPage,
   parseTargetIncreaseQuote,
 } from "./my-survey-response";
+
+const lastPageInfo = { hasNext: false, nextCursor: null } as const;
+
+test.each([
+  ["등록 목록", parseRegisteredSurveysPage],
+  ["응답 목록", parseRespondedSurveysPage],
+] as const)("%s은 content와 다음 페이지 커서를 검증한다", (_name, parsePage) => {
+  const pageInfo = { hasNext: true, nextCursor: "opaque-cursor" } as const;
+  expect(parsePage({ success: true, data: { content: [], pageInfo }, error: null })).toEqual({
+    content: [],
+    pageInfo,
+  });
+  expect(parsePage({ data: { content: [], pageInfo: lastPageInfo } }).pageInfo).toEqual(
+    lastPageInfo,
+  );
+  for (const response of [
+    { data: [] },
+    { data: null },
+    { data: { content: [], pageInfo: { hasNext: true, nextCursor: null } } },
+    { data: { content: [], pageInfo: { hasNext: true, nextCursor: "" } } },
+    { data: { content: [], pageInfo: {} } },
+  ]) {
+    expect(() => parsePage(response)).toThrow();
+  }
+});
 
 const registered: MyRegisteredSurveyResponse = {
   surveyId: 1,
@@ -24,14 +48,21 @@ const registered: MyRegisteredSurveyResponse = {
 };
 test("등록 목록은 canClose를 모집 상태로 재계산하지 않으며 필수 필드 누락은 오류", () => {
   expect(
-    parseRegisteredSurveys({
-      data: [{ ...registered, closedAt: null } as unknown as MyRegisteredSurveyResponse],
-    })[0].canClose,
+    parseRegisteredSurveysPage({
+      data: { content: [{ ...registered, closedAt: null }], pageInfo: lastPageInfo },
+    }).content[0].canClose,
   ).toBe(false);
   expect(() =>
-    parseRegisteredSurveys({ data: [{ ...registered, recruitment: undefined }] }),
+    parseRegisteredSurveysPage({
+      data: {
+        content: [{ ...registered, closedAt: null, recruitment: undefined }],
+        pageInfo: lastPageInfo,
+      },
+    }),
   ).toThrow();
-  expect(parseRegisteredSurveys({ data: [] })).toEqual([]);
+  expect(
+    parseRegisteredSurveysPage({ data: { content: [], pageInfo: lastPageInfo } }).content,
+  ).toEqual([]);
 });
 test("미제출 날짜 null과 서버 canCertify 보존", () => {
   const response = {
@@ -42,12 +73,18 @@ test("미제출 날짜 null과 서버 canCertify 보존", () => {
     submittedAt: null,
     paidMinutes: 0,
     canCertify: false,
-  } as unknown as MySurveyResponse;
-  expect(parseRespondedSurveys({ data: [response] })[0]).toMatchObject({
+  };
+  expect(
+    parseRespondedSurveysPage({ data: { content: [response], pageInfo: lastPageInfo } }).content[0],
+  ).toMatchObject({
     submittedAt: null,
     canCertify: false,
   });
-  expect(() => parseRespondedSurveys({ data: [{ ...response, canCertify: undefined }] })).toThrow();
+  expect(() =>
+    parseRespondedSurveysPage({
+      data: { content: [{ ...response, canCertify: undefined }], pageInfo: lastPageInfo },
+    }),
+  ).toThrow();
 });
 test("받은 응답의 이미지·신고 null 보존, 잘못된 응답은 오류", () => {
   const received = {

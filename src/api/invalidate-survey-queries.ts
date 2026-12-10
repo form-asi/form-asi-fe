@@ -2,8 +2,8 @@ import { type QueryClient } from "@tanstack/react-query";
 import {
   getDetailQueryKey,
   getExploreInfiniteQueryKey,
-  getMyRegisteredSurveysQueryKey,
-  getMySurveyResponsesQueryKey,
+  getMyRegisteredSurveysInfiniteQueryKey,
+  getMySurveyResponsesInfiniteQueryKey,
   getReceivedResponsesQueryKey,
 } from "@/api/generated/endpoints/survey/survey";
 import { getMeQueryKey, getMyHelpTimeQueryKey } from "@/api/generated/endpoints/user/user";
@@ -14,8 +14,8 @@ export async function invalidateSurveyQueries(queryClient: QueryClient, surveyId
     [
       getDetailQueryKey(surveyId),
       getExploreInfiniteQueryKey(),
-      getMyRegisteredSurveysQueryKey(),
-      getMySurveyResponsesQueryKey(),
+      getMyRegisteredSurveysInfiniteQueryKey(),
+      getMySurveyResponsesInfiniteQueryKey(),
       getReceivedResponsesQueryKey(surveyId),
       getMeQueryKey(),
       getMyHelpTimeQueryKey(),

@@ -19,7 +19,7 @@ export const UI_MESSAGES = {
   retry: "다시 시도",
   imageUpload: {
     type: "JPG, PNG 이미지만 첨부할 수 있어요",
-    size: "10MB 이하의 이미지를 첨부해 주세요",
+    size: "용량이 너무 커서 업로드에 실패했어요. 10MB 이하 이미지로 첨부해주세요.",
     empty: "빈 파일은 첨부할 수 없어요",
     failed: "이미지를 업로드하지 못했어요. 다시 시도해주세요.",
     invalidResponse: "UNKNOWN_ERROR",
@@ -27,7 +27,7 @@ export const UI_MESSAGES = {
   toast: {
     saved: "저장했어요",
     surveyPublished: "설문을 올렸어요",
-    helpTimeEarned: (minutes: number) => `${minutes}분이 쌓였어요`,
+    helpTimeEarned: (minutes: number) => `응답이 제출되어 도움 시간 ${minutes}분이 적립되었어요.`,
   },
   emptyState: {
     noSurveys: {

@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { RespondedSurveyItem } from "@/features/my-survey/components/responded-survey-item";
+import { SurveyListPagination } from "@/features/my-survey/components/survey-list-pagination";
 import { useRespondedSurveys } from "@/features/my-survey/hooks/use-my-surveys";
 import { RESPONSE_FILTER, type ResponseFilter } from "@/features/my-survey/lib/my-survey-status";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
@@ -45,16 +46,21 @@ function RespondedSurveyResults({ filter }: { filter: ResponseFilter }) {
   const router = useRouter();
   const responsesQuery = useRespondedSurveys(filter);
   if (responsesQuery.isPending) return <LoadingSpinner label={MESSAGES.loading} />;
-  if (responsesQuery.isError)
+  if (responsesQuery.isError && !responsesQuery.isFetchNextPageError)
     return (
       <EmptyState
         title={UI_MESSAGES.emptyState.loadFailed.title}
         description={responsesQuery.error.message}
-        action={{ label: UI_MESSAGES.retry, onClick: () => void responsesQuery.refetch() }}
+        action={{
+          label: UI_MESSAGES.retry,
+          onClick: () => void responsesQuery.refetch(),
+          disabled: responsesQuery.isFetching,
+        }}
       />
     );
   const responses = responsesQuery.data;
-  if (!responses.length) {
+  if (!responses) return <LoadingSpinner label={MESSAGES.loading} />;
+  if (!responses.length && !responsesQuery.hasNextPage) {
     const showParticipate = filter === RESPONSE_FILTER.ALL || filter === RESPONSE_FILTER.ACCEPTED;
     return (
       <EmptyState
@@ -72,12 +78,15 @@ function RespondedSurveyResults({ filter }: { filter: ResponseFilter }) {
     );
   }
   return (
-    <ul className="flex flex-col gap-4">
-      {responses.map((response) => (
-        <li key={response.responseId}>
-          <RespondedSurveyItem response={response} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col gap-4">
+        {responses.map((response) => (
+          <li key={response.responseId}>
+            <RespondedSurveyItem response={response} />
+          </li>
+        ))}
+      </ul>
+      <SurveyListPagination query={responsesQuery} />
+    </>
   );
 }
