@@ -34,9 +34,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BaseResponseCursorSliceResponseMyRegisteredSurveyResponse,
+  BaseResponseCursorSliceResponseMySurveyResponse,
   BaseResponseCursorSliceResponseSurveyExploreItemResponse,
-  BaseResponseListMyRegisteredSurveyResponse,
-  BaseResponseListMySurveyResponse,
   BaseResponseReceivedSurveyResponsesResponse,
   BaseResponseReportDetailResponse,
   BaseResponseReportSubmitResponse,
@@ -51,6 +51,7 @@ import type {
   BaseResponseSurveyTargetIncreaseResponse,
   BaseResponseTodaySurveyRecommendationsResponse,
   ExploreParams,
+  MyRegisteredSurveysParams,
   MySurveyResponsesParams,
   QuoteTargetIncreaseParams,
   ReportSubmitRequest,
@@ -1836,21 +1837,30 @@ export function useTodayRecommendations<TData = Awaited<ReturnType<typeof todayR
 
 
 
-export const getMyRegisteredSurveysUrl = () => {
+export const getMyRegisteredSurveysUrl = (params?: MyRegisteredSurveysParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/surveys/me`
+  return stringifiedParams.length > 0 ? `/api/v1/surveys/me?${stringifiedParams}` : `/api/v1/surveys/me`
 }
 
 /**
  * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 등록한 설문 목록 조회
  */
-export const myRegisteredSurveys = async ( options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseListMyRegisteredSurveyResponse> => {
+export const myRegisteredSurveys = async (params?: MyRegisteredSurveysParams, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseCursorSliceResponseMyRegisteredSurveyResponse> => {
 
-  return fetcher<BaseResponseListMyRegisteredSurveyResponse>(getMyRegisteredSurveysUrl(),
+  return fetcher<BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(getMyRegisteredSurveysUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1863,23 +1873,116 @@ export const myRegisteredSurveys = async ( options?: Parameters<typeof fetcher>[
 
 
 
-export const getMyRegisteredSurveysQueryKey = () => {
+export const getMyRegisteredSurveysInfiniteQueryKey = (params?: MyRegisteredSurveysParams,) => {
     return [
-    `/api/v1/surveys/me`
+    'infinite', `/api/v1/surveys/me`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+export const getMyRegisteredSurveysQueryKey = (params?: MyRegisteredSurveysParams,) => {
+    return [
+    `/api/v1/surveys/me`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getMyRegisteredSurveysQueryOptions = <TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+export const getMyRegisteredSurveysInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof myRegisteredSurveys>>, MyRegisteredSurveysParams['cursor']>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData, QueryKey, MyRegisteredSurveysParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getMyRegisteredSurveysQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getMyRegisteredSurveysInfiniteQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof myRegisteredSurveys>>> = ({ signal }) => myRegisteredSurveys({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof myRegisteredSurveys>>, QueryKey, MyRegisteredSurveysParams['cursor']> = ({ signal, pageParam }) => myRegisteredSurveys({...params, 'cursor': pageParam ?? params?.['cursor']}, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData, QueryKey, MyRegisteredSurveysParams['cursor']> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MyRegisteredSurveysInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof myRegisteredSurveys>>>
+export type MyRegisteredSurveysInfiniteQueryError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse
+
+
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveysInfinite<TData = InfiniteData<Awaited<ReturnType<typeof myRegisteredSurveys>>, MyRegisteredSurveysParams['cursor']>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params: undefined |  MyRegisteredSurveysParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData, QueryKey, MyRegisteredSurveysParams['cursor']>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof myRegisteredSurveys>>,
+          TError,
+          Awaited<ReturnType<typeof myRegisteredSurveys>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveysInfinite<TData = InfiniteData<Awaited<ReturnType<typeof myRegisteredSurveys>>, MyRegisteredSurveysParams['cursor']>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData, QueryKey, MyRegisteredSurveysParams['cursor']>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof myRegisteredSurveys>>,
+          TError,
+          Awaited<ReturnType<typeof myRegisteredSurveys>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveysInfinite<TData = InfiniteData<Awaited<ReturnType<typeof myRegisteredSurveys>>, MyRegisteredSurveysParams['cursor']>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData, QueryKey, MyRegisteredSurveysParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 등록한 설문 목록 조회
+ */
+export function useMyRegisteredSurveysInfinite<TData = InfiniteData<Awaited<ReturnType<typeof myRegisteredSurveys>>, MyRegisteredSurveysParams['cursor']>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData, QueryKey, MyRegisteredSurveysParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMyRegisteredSurveysInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getMyRegisteredSurveysQueryOptions = <TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMyRegisteredSurveysQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof myRegisteredSurveys>>> = ({ signal }) => myRegisteredSurveys(params, { signal, ...requestOptions });
 
 
 
@@ -1889,15 +1992,17 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type MyRegisteredSurveysQueryResult = NonNullable<Awaited<ReturnType<typeof myRegisteredSurveys>>>
-export type MyRegisteredSurveysQueryError = BaseResponseListMyRegisteredSurveyResponse
+export type MyRegisteredSurveysQueryError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse
 
 
 /**
  * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 등록한 설문 목록 조회
  */
-export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>> & Pick<
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params: undefined |  MyRegisteredSurveysParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof myRegisteredSurveys>>,
           TError,
@@ -1908,10 +2013,12 @@ export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegis
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 등록한 설문 목록 조회
  */
-export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>> & Pick<
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof myRegisteredSurveys>>,
           TError,
@@ -1922,22 +2029,26 @@ export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegis
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 등록한 설문 목록 조회
  */
-export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 본인이 등록한 설문과 모집 현황을 등록일 최신순으로 반환합니다.
+ * 다음 페이지는 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 등록한 설문 목록 조회
  */
-export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseListMyRegisteredSurveyResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+export function useMyRegisteredSurveys<TData = Awaited<ReturnType<typeof myRegisteredSurveys>>, TError = BaseResponseCursorSliceResponseMyRegisteredSurveyResponse>(
+ params?: MyRegisteredSurveysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myRegisteredSurveys>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getMyRegisteredSurveysQueryOptions(options)
+  const queryOptions = getMyRegisteredSurveysQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1968,11 +2079,16 @@ export const getMySurveyResponsesUrl = (params?: MySurveyResponsesParams,) => {
  * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
  * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
  * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 응답한 설문 목록 조회
  */
-export const mySurveyResponses = async (params?: MySurveyResponsesParams, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseListMySurveyResponse> => {
+export const mySurveyResponses = async (params?: MySurveyResponsesParams, options?: Parameters<typeof fetcher>[1]): Promise<BaseResponseCursorSliceResponseMySurveyResponse> => {
 
-  return fetcher<BaseResponseListMySurveyResponse>(getMySurveyResponsesUrl(params),
+  return fetcher<BaseResponseCursorSliceResponseMySurveyResponse>(getMySurveyResponsesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1985,6 +2101,12 @@ export const mySurveyResponses = async (params?: MySurveyResponsesParams, option
 
 
 
+export const getMySurveyResponsesInfiniteQueryKey = (params?: MySurveyResponsesParams,) => {
+    return [
+    'infinite', `/api/v1/surveys/me/responses`, ...(params ? [params] : [])
+    ] as const;
+    }
+
 export const getMySurveyResponsesQueryKey = (params?: MySurveyResponsesParams,) => {
     return [
     `/api/v1/surveys/me/responses`, ...(params ? [params] : [])
@@ -1992,7 +2114,114 @@ export const getMySurveyResponsesQueryKey = (params?: MySurveyResponsesParams,) 
     }
 
 
-export const getMySurveyResponsesQueryOptions = <TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+export const getMySurveyResponsesInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof mySurveyResponses>>, MySurveyResponsesParams['cursor']>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(params?: MySurveyResponsesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData, QueryKey, MySurveyResponsesParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMySurveyResponsesInfiniteQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof mySurveyResponses>>, QueryKey, MySurveyResponsesParams['cursor']> = ({ signal, pageParam }) => mySurveyResponses({...params, 'cursor': pageParam ?? params?.['cursor']}, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData, QueryKey, MySurveyResponsesParams['cursor']> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MySurveyResponsesInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof mySurveyResponses>>>
+export type MySurveyResponsesInfiniteQueryError = BaseResponseCursorSliceResponseMySurveyResponse
+
+
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponsesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof mySurveyResponses>>, MySurveyResponsesParams['cursor']>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
+ params: undefined |  MySurveyResponsesParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData, QueryKey, MySurveyResponsesParams['cursor']>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mySurveyResponses>>,
+          TError,
+          Awaited<ReturnType<typeof mySurveyResponses>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponsesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof mySurveyResponses>>, MySurveyResponsesParams['cursor']>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
+ params?: MySurveyResponsesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData, QueryKey, MySurveyResponsesParams['cursor']>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mySurveyResponses>>,
+          TError,
+          Awaited<ReturnType<typeof mySurveyResponses>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponsesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof mySurveyResponses>>, MySurveyResponsesParams['cursor']>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
+ params?: MySurveyResponsesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData, QueryKey, MySurveyResponsesParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
+ * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
+ * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
+ * @summary 내가 응답한 설문 목록 조회
+ */
+export function useMySurveyResponsesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof mySurveyResponses>>, MySurveyResponsesParams['cursor']>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
+ params?: MySurveyResponsesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData, QueryKey, MySurveyResponsesParams['cursor']>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMySurveyResponsesInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getMySurveyResponsesQueryOptions = <TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2011,16 +2240,21 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type MySurveyResponsesQueryResult = NonNullable<Awaited<ReturnType<typeof mySurveyResponses>>>
-export type MySurveyResponsesQueryError = BaseResponseListMySurveyResponse
+export type MySurveyResponsesQueryError = BaseResponseCursorSliceResponseMySurveyResponse
 
 
 /**
  * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
  * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
  * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 응답한 설문 목록 조회
  */
-export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
  params: undefined |  MySurveyResponsesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof mySurveyResponses>>,
@@ -2034,9 +2268,14 @@ export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyR
  * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
  * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
  * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 응답한 설문 목록 조회
  */
-export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
  params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof mySurveyResponses>>,
@@ -2050,9 +2289,14 @@ export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyR
  * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
  * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
  * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 응답한 설문 목록 조회
  */
-export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
  params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -2060,9 +2304,14 @@ export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyR
  * 설문당 본인의 응답 한 건을 반환합니다. 확정 응답, 유효한 슬롯, 최신 이력 순으로 우선합니다.
  * 제출한 응답은 제출 시각, 미제출 슬롯은 시작 시각을 기준으로 최신순으로 정렬합니다.
  * 모집 중에 빈자리가 있으면 만료된 미제출 슬롯도 `IN_PROGRESS`로 표시합니다.
+ * 다음 페이지는 같은 상태 필터에 `data.pageInfo.nextCursor`를 전달해 조회합니다.
+ * 상태 필터를 바꾸면 커서를 생략하고 첫 페이지를 조회합니다.
+ * 요청당 후보 응답을 최대 500건 판정합니다. 상한 이후에 후보가 남으면
+ * `data.content`가 비어 있거나 `size`보다 적어도 `hasNext`는 true입니다.
+ * 마지막 페이지의 `nextCursor`는 null이며, 결과가 없으면 `data.content`는 빈 배열입니다.
  * @summary 내가 응답한 설문 목록 조회
  */
-export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseListMySurveyResponse>(
+export function useMySurveyResponses<TData = Awaited<ReturnType<typeof mySurveyResponses>>, TError = BaseResponseCursorSliceResponseMySurveyResponse>(
  params?: MySurveyResponsesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mySurveyResponses>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

@@ -5,6 +5,7 @@ export const MY_SURVEY_MESSAGES = {
   newSurvey: "설문 등록",
   firstSurvey: "첫 설문 등록하기",
   loading: "내 설문을 불러오고 있어요",
+  loadMore: "더 보기",
   loadingImage: "원본 이미지를 불러오고 있어요",
   loadingResponses: "받은 응답을 불러오고 있어요",
   receivedResponses: "받은 응답",

@@ -9,17 +9,13 @@
  *
  * OpenAPI spec version: v1
  */
-import type { ErrorResponse } from './errorResponse';
-import type { MySurveyResponse } from './mySurveyResponse';
 
-/**
- * 공통 API 응답
- */
-export interface BaseResponseListMySurveyResponse {
-  /** 요청 처리 성공 여부 */
-  success?: boolean;
-  /** 성공 응답의 데이터입니다. 데이터가 없거나 요청이 실패하면 null입니다. */
-  data?: MySurveyResponse[];
-  /** 실패 응답의 오류 정보입니다. 성공하면 null입니다. */
-  error?: ErrorResponse;
-}
+export type MyRegisteredSurveysParams = {
+  /**
+   * 직전 응답의 data.pageInfo.nextCursor. 첫 페이지에서는 생략합니다.
+   * @nullable
+   */
+  cursor?: string | null;
+  /** 페이지 크기. 1~50이며 기본값은 20입니다. */
+  size?: number;
+};

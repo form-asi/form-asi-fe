@@ -1,7 +1,5 @@
 import { z } from "zod";
 import {
-  type BaseResponseListMyRegisteredSurveyResponse,
-  type BaseResponseListMySurveyResponse,
   type BaseResponseReceivedSurveyResponsesResponse,
   type BaseResponseSurveyTargetIncreaseQuoteResponse,
   MyRegisteredSurveyResponseStatus,
@@ -33,6 +31,16 @@ const respondedSurveySchema = z.object({
   paidMinutes: z.number().int().nonnegative(),
   canCertify: z.boolean(),
 });
+const pageInfoSchema = z.discriminatedUnion("hasNext", [
+  z.object({ hasNext: z.literal(true), nextCursor: z.string().min(1) }),
+  z.object({ hasNext: z.literal(false), nextCursor: z.null().optional() }),
+]);
+const registeredSurveysPageSchema = z.object({
+  data: z.object({ content: z.array(registeredSurveySchema), pageInfo: pageInfoSchema }),
+});
+const respondedSurveysPageSchema = z.object({
+  data: z.object({ content: z.array(respondedSurveySchema), pageInfo: pageInfoSchema }),
+});
 const receivedResponseSchema = z.object({
   responseId: z.number().int().positive(),
   nickname: z.string().min(1),
@@ -54,15 +62,15 @@ const quoteSchema = z.object({
   availableMinutes: z.number().int(),
   shortageMinutes: z.number().int().nonnegative(),
 });
-export function parseRegisteredSurveys(response: BaseResponseListMyRegisteredSurveyResponse) {
-  const result = z.array(registeredSurveySchema).safeParse(response?.data);
+export function parseRegisteredSurveysPage(response: unknown) {
+  const result = registeredSurveysPageSchema.safeParse(response);
   if (!result.success) throw new Error(MY_SURVEY_MESSAGES.unknownError);
-  return result.data;
+  return result.data.data;
 }
-export function parseRespondedSurveys(response: BaseResponseListMySurveyResponse) {
-  const result = z.array(respondedSurveySchema).safeParse(response?.data);
+export function parseRespondedSurveysPage(response: unknown) {
+  const result = respondedSurveysPageSchema.safeParse(response);
   if (!result.success) throw new Error(MY_SURVEY_MESSAGES.unknownError);
-  return result.data;
+  return result.data.data;
 }
 export function parseReceivedResponses(response: BaseResponseReceivedSurveyResponsesResponse) {
   const result = receivedResponsesSchema.safeParse(response?.data);

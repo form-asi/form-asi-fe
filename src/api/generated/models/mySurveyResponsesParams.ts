@@ -21,4 +21,11 @@ export type MySurveyResponsesParams = {
    * - `NOT_ACCEPTED` 미인정
    */
   status?: MySurveyResponsesStatus;
+  /**
+   * 직전 응답의 data.pageInfo.nextCursor. 첫 페이지에서는 생략합니다.
+   * @nullable
+   */
+  cursor?: string | null;
+  /** 페이지 크기. 1~50이며 기본값은 20입니다. */
+  size?: number;
 };

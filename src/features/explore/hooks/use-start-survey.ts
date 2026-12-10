@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   getDetailQueryKey,
   getExploreInfiniteQueryKey,
-  getMySurveyResponsesQueryKey,
+  getMySurveyResponsesInfiniteQueryKey,
   useStart,
 } from "@/api/generated/endpoints/survey/survey";
 import { type SurveyId } from "@/api/survey-response";
@@ -37,7 +37,7 @@ export function useStartSurvey(surveyId: SurveyId) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getDetailQueryKey(surveyId) }),
         queryClient.invalidateQueries({ queryKey: getExploreInfiniteQueryKey() }),
-        queryClient.invalidateQueries({ queryKey: getMySurveyResponsesQueryKey() }),
+        queryClient.invalidateQueries({ queryKey: getMySurveyResponsesInfiniteQueryKey() }),
       ]);
       rememberExternalSurvey(surveyId, responseId);
       window.location.assign(validatedUrl);
