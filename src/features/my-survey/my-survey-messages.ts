@@ -10,7 +10,6 @@ export const MY_SURVEY_MESSAGES = {
   loadingResponses: "받은 응답을 불러오고 있어요",
   receivedResponses: "받은 응답",
   earlyClose: "조기 마감",
-  completed: "모집 완료",
   statusLabels: { OPEN: "모집중", GOAL_REACHED: "모집완료", CLOSED: "모집완료" },
   closeTitle: "설문을 조기 마감할까요?",
   refundNotice: (count: number, minutes: number) =>
