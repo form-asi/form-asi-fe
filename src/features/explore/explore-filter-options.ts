@@ -17,10 +17,9 @@ export const EXPLORE_SORT_LABELS = {
 export const EXPLORE_FILTER_MESSAGES = {
   title: "필터",
   duration: "소요 시간",
-  sort: "정렬",
   reset: "초기화",
   apply: "적용하기",
   excludeParticipated: "이미 참여한 설문 제외",
   excludeProfileMismatch: "대상이 아닌 설문 제외",
-  description: "설문 정렬과 제외 조건을 선택한 뒤 적용해 주세요.",
+  description: "설문 제외 조건을 선택한 뒤 적용해 주세요.",
 } as const;
