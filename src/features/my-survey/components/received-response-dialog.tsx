@@ -121,7 +121,7 @@ export function ReceivedResponseDialog({
             )}
           </div>
           {screenshotQuery.isFetching && (
-            <LoadingSpinner label={MESSAGES.loadingImage} className="p-0" />
+            <LoadingSpinner placement="inline" label={MESSAGES.loadingImage} className="p-0" />
           )}
           {screenshotQuery.isError && (
             <p role="status" className="text-caption-lg text-destructive">

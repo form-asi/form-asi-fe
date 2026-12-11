@@ -113,7 +113,11 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
             className="disabled:border-transparent disabled:bg-(--surface-brand-primary-disabled) disabled:text-primary-foreground"
           >
             {isSubmitting ? (
-              <LoadingSpinner label={MESSAGES.certification.submitting} className="py-0" />
+              <LoadingSpinner
+                placement="inline"
+                label={MESSAGES.certification.submitting}
+                className="py-0"
+              />
             ) : (
               MESSAGES.certification.submit
             )}

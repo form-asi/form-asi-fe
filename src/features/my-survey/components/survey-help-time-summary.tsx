@@ -33,8 +33,9 @@ export function SurveyHelpTimeSummary({
           <span className="text-title-lg font-semibold whitespace-nowrap">
             {requiredHelpTime === null ? (
               <LoadingSpinner
+                placement="inline"
                 label={MY_SURVEY_MESSAGES.loading}
-                className="h-lh p-0 [&>svg]:size-4"
+                className="min-h-lh p-0 [&>svg]:size-4"
               />
             ) : (
               formatHelpTime(requiredHelpTime)
@@ -49,8 +50,9 @@ export function SurveyHelpTimeSummary({
         <span className="ml-auto text-label-lg font-medium whitespace-nowrap">
           {helpTimeBalance === null ? (
             <LoadingSpinner
+              placement="inline"
               label={MY_SURVEY_MESSAGES.loading}
-              className="h-lh p-0 [&>svg]:size-4"
+              className="min-h-lh p-0 [&>svg]:size-4"
             />
           ) : (
             formatHelpTime(helpTimeBalance)

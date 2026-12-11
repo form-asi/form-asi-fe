@@ -17,7 +17,8 @@ type SurveyListPaginationProps = {
 };
 
 export function SurveyListPagination({ query }: SurveyListPaginationProps) {
-  if (query.isFetchingNextPage) return <LoadingSpinner label={MESSAGES.loading} />;
+  if (query.isFetchingNextPage)
+    return <LoadingSpinner placement="inline" label={MESSAGES.loading} />;
   if (!query.hasNextPage) return null;
   return (
     <div className="flex flex-col gap-3 py-4">

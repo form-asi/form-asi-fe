@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
+import { ExploreEmptyState } from "@/features/explore/components/explore-empty-state";
 import { ExploreFilterChips } from "@/features/explore/components/explore-filter-chips";
 import { ExploreFilterSheet } from "@/features/explore/components/explore-filter-sheet";
 import { SurveyCard } from "@/features/explore/components/survey-card";
@@ -13,7 +14,6 @@ import { useExploreSurveys } from "@/features/explore/hooks/use-explore-surveys"
 import {
   type ExploreFilter,
   getExploreFilterRoute,
-  isDefaultExploreFilter,
   parseExploreFilter,
 } from "@/features/explore/lib/explore-filter";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -22,7 +22,8 @@ function ExploreResults({
   filter,
   surveysQuery,
   profileOptionsQuery,
-}: ReturnType<typeof useExploreSurveys> & { filter: ExploreFilter }) {
+  onOpenFilter,
+}: ReturnType<typeof useExploreSurveys> & { filter: ExploreFilter; onOpenFilter: () => void }) {
   const error = profileOptionsQuery.error ?? surveysQuery.error;
   const canKeepSurveys =
     surveysQuery.isFetchNextPageError &&
@@ -49,15 +50,7 @@ function ExploreResults({
     return <LoadingSpinner label={MESSAGES.loadingList} />;
   if (surveysQuery.data.length === 0 && !surveysQuery.hasNextPage) {
     if (surveysQuery.isPlaceholderData) return null;
-    return (
-      <div className="p-page-inset">
-        <EmptyState
-          {...(isDefaultExploreFilter(filter)
-            ? UI_MESSAGES.emptyState.noSurveys
-            : UI_MESSAGES.emptyState.noMatches)}
-        />
-      </div>
-    );
+    return <ExploreEmptyState sort={filter.sort} onOpenFilter={onOpenFilter} />;
   }
   return (
     <>
@@ -72,7 +65,9 @@ function ExploreResults({
           </li>
         ))}
       </ul>
-      {surveysQuery.isFetchingNextPage && <LoadingSpinner label={MESSAGES.loadingList} />}
+      {surveysQuery.isFetchingNextPage && (
+        <LoadingSpinner placement="inline" label={MESSAGES.loadingList} />
+      )}
       {surveysQuery.hasNextPage &&
         !surveysQuery.isFetchingNextPage &&
         !surveysQuery.isPlaceholderData && (
@@ -107,7 +102,7 @@ function ExploreContent() {
     setFilterOpen(false);
   }
   return (
-    <div className="pb-4">
+    <div className="pt-2.5 pb-4">
       <ExploreFilterChips
         duration={filter.duration}
         onSelectDuration={(duration) => handleApplyFilter({ ...filter, duration })}
@@ -115,10 +110,10 @@ function ExploreContent() {
         filterOpen={filterOpen}
       />
       {queries.surveysQuery.isPlaceholderData && (
-        <LoadingSpinner label={MESSAGES.loadingList} className="py-2" />
+        <LoadingSpinner placement="inline" label={MESSAGES.loadingList} className="py-2" />
       )}
       <div aria-busy={queries.surveysQuery.isFetching}>
-        <ExploreResults filter={filter} {...queries} />
+        <ExploreResults filter={filter} {...queries} onOpenFilter={() => setFilterOpen(true)} />
       </div>
       {filterOpen && (
         <ExploreFilterSheet

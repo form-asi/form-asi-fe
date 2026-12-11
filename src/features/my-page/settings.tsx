@@ -64,7 +64,7 @@ export function Settings() {
           aria-busy={isLoggingOut}
         >
           {isLoggingOut ? (
-            <LoadingSpinner label={MESSAGES.loggingOut} className="py-0" />
+            <LoadingSpinner placement="inline" label={MESSAGES.loggingOut} className="py-0" />
           ) : (
             MESSAGES.logout
           )}
@@ -78,7 +78,7 @@ export function Settings() {
         confirmLabel={
           isLoggingOut ? (
             <>
-              <LoadingSpinner label={MESSAGES.loggingOut} className="py-0" />
+              <LoadingSpinner placement="inline" label={MESSAGES.loggingOut} className="py-0" />
               <span className="sr-only">{MESSAGES.logout}</span>
             </>
           ) : (

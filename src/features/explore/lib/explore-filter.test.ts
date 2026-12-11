@@ -3,7 +3,6 @@ import { ExploreDuration, ExploreSort } from "@/api/generated/models";
 import {
   DEFAULT_EXPLORE_FILTER,
   getExploreFilterRoute,
-  isDefaultExploreFilter,
   parseExploreFilter,
   serializeExploreFilter,
 } from "./explore-filter";
@@ -18,7 +17,6 @@ test("잘못된 조건은 필드별 기본값으로 대체하고 문자열 false
     ),
   ).toEqual({ ...DEFAULT_EXPLORE_FILTER, sort: ExploreSort.OLDEST });
   expect(parseExploreFilter(new URLSearchParams("sort=invalid"))).toEqual(DEFAULT_EXPLORE_FILTER);
-  expect(isDefaultExploreFilter(DEFAULT_EXPLORE_FILTER)).toBe(true);
   expect(getExploreFilterRoute(DEFAULT_EXPLORE_FILTER)).toBe("/explore");
 });
 test("모든 시간·정렬·제외 조건을 쿼리로 왕복하고 기본값과 커서는 생략", () => {
@@ -28,7 +26,6 @@ test("모든 시간·정렬·제외 조건을 쿼리로 왕복하고 기본값�
       expect(parseExploreFilter(new URLSearchParams(serializeExploreFilter(filter)))).toEqual(
         filter,
       );
-      expect(isDefaultExploreFilter(filter)).toBe(false);
     }
   expect(serializeExploreFilter(DEFAULT_EXPLORE_FILTER)).toBe("");
   expect(
