@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { ProfileForm } from "@/components/domain/profile-form/profile-form";
+import { ProfileFormSkeleton } from "@/components/domain/profile-form/profile-form-skeleton";
 import { PROFILE_MESSAGES } from "@/components/domain/profile-form/profile-messages";
 import { useEditProfile } from "@/features/my-page/hooks/use-edit-profile";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -21,7 +21,7 @@ export function EditProfile() {
     return (
       <>
         {header}
-        <LoadingSpinner label={PROFILE_MESSAGES.loading} />
+        <ProfileFormSkeleton />
       </>
     );
   }

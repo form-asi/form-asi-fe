@@ -103,6 +103,7 @@ export function ProfileForm({
           label: submitLabel,
           type: "submit",
           form: formId,
+          loading: isSubmitting,
           disabled: !canSaveProfile || isSubmitting,
         }}
       />

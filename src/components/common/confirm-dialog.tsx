@@ -1,7 +1,6 @@
 "use client";
 
 import { type ReactNode, useRef, useState } from "react";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -74,15 +73,10 @@ function ConfirmDialog({
       type="button"
       variant={tone === "negative" ? "negative" : "default"}
       size="lg"
-      disabled={isPending}
+      loading={isPending}
       onClick={handleConfirm}
-      className={isPending ? "px-0" : undefined}
     >
-      {isPending ? (
-        <LoadingSpinner placement="inline" label={title} className="p-0" />
-      ) : (
-        confirmLabel
-      )}
+      {confirmLabel}
     </AlertDialogAction>
   );
 

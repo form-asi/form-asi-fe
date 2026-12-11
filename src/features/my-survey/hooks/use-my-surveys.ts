@@ -1,5 +1,5 @@
 "use client";
-import { useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import {
   myRegisteredSurveys,
   mySurveyResponses,
@@ -39,12 +39,15 @@ export function useRegisteredSurveys() {
     },
   });
 }
+type RespondedSurveysData = { responses: RespondedSurvey[]; hasNextPage: boolean };
+
 export function useRespondedSurveys(status: MySurveyResponsesStatus) {
-  return useMySurveyResponsesInfinite<RespondedSurvey[], Error>(
+  return useMySurveyResponsesInfinite<RespondedSurveysData, Error>(
     { status },
     {
       query: {
         initialPageParam: undefined,
+        placeholderData: keepPreviousData,
         queryFn: async ({ pageParam, signal }) => {
           const response = await mySurveyResponses({ status, cursor: pageParam }, { signal });
           parseRespondedSurveysPage(response);
@@ -52,8 +55,10 @@ export function useRespondedSurveys(status: MySurveyResponsesStatus) {
         },
         getNextPageParam: (lastPage) =>
           lastPage.data?.pageInfo?.hasNext ? lastPage.data.pageInfo.nextCursor : undefined,
-        select: (response) =>
-          response.pages.flatMap((page) => parseRespondedSurveysPage(page).content),
+        select: (response) => ({
+          responses: response.pages.flatMap((page) => parseRespondedSurveysPage(page).content),
+          hasNextPage: response.pages.at(-1)?.data?.pageInfo?.hasNext ?? false,
+        }),
         refetchOnMount: "always",
       },
     },

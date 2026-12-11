@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
+import { PageSkeleton } from "@/components/common/loading-skeleton";
 import { MY_SURVEY_MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ReportDetail } from "@/features/my-survey/report-detail";
 import { requireRouteId } from "@/lib/route-params";
@@ -17,7 +17,7 @@ export default function ReportDetailPage(
   props: PageProps<"/my-survey/[surveyId]/responses/[responseId]/report">,
 ) {
   return (
-    <Suspense fallback={<LoadingSpinner label={MY_SURVEY_MESSAGES.reportDetail.loading} />}>
+    <Suspense fallback={<PageSkeleton label={MY_SURVEY_MESSAGES.reportDetail.loading} />}>
       <ReportDetailRoute {...props} />
     </Suspense>
   );

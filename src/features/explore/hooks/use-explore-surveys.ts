@@ -10,8 +10,10 @@ import {
 import { type ExploreFilter } from "@/features/explore/lib/explore-filter";
 import { type ExploreSurveyData, parseExplorePage } from "@/features/explore/lib/explore-surveys";
 
+type ExploreSurveysData = { surveys: ExploreSurveyData[]; hasNextPage: boolean };
+
 export function useExploreSurveys(filter: ExploreFilter) {
-  const surveysQuery = useExploreInfinite<ExploreSurveyData[], Error>(filter, {
+  const surveysQuery = useExploreInfinite<ExploreSurveysData, Error>(filter, {
     query: {
       initialPageParam: undefined,
       placeholderData: keepPreviousData,
@@ -23,7 +25,11 @@ export function useExploreSurveys(filter: ExploreFilter) {
       },
       getNextPageParam: (lastPage) =>
         lastPage.data?.pageInfo?.hasNext ? lastPage.data.pageInfo.nextCursor : undefined,
-      select: (response) => response.pages.flatMap((page) => parseExplorePage(page).content),
+      select: (response) => ({
+        surveys: response.pages.flatMap((page) => parseExplorePage(page).content),
+        // placeholderData에는 새 쿼리의 hasNextPage가 적용되므로 목록과 함께 보존한다.
+        hasNextPage: response.pages.at(-1)?.data?.pageInfo?.hasNext ?? false,
+      }),
       // 상세에서 복귀하면 다른 참여자의 모집 현황도 다시 조회한다.
       refetchOnMount: "always",
     },

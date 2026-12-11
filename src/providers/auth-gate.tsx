@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { setAccessToken } from "@/api/fetcher";
 import { useMe } from "@/api/generated/endpoints/user/user";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
+import { PageSkeleton } from "@/components/common/loading-skeleton";
 import { getAuthRedirect } from "@/lib/auth-redirect";
 import { getAuthState, restoreCurrentUser, subscribeToUnauthorized } from "@/lib/auth-session";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -41,7 +41,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [redirectTo, router]);
 
   if (authState.kind === "checking" || redirectTo) {
-    return <LoadingSpinner label={UI_MESSAGES.checkingSession} className="min-h-dvh" />;
+    return <PageSkeleton label={UI_MESSAGES.checkingSession} className="min-h-dvh" />;
   }
   if (authState.kind === "error") {
     return (

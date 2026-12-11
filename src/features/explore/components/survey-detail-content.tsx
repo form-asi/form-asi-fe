@@ -16,9 +16,11 @@ import { UI_MESSAGES } from "@/lib/ui-messages";
 export function SurveyDetailContent({
   survey,
   profileOptions,
+  isRefreshing,
 }: {
   survey: SurveyDetailData;
   profileOptions: ProfileOptions;
+  isRefreshing: boolean;
 }) {
   const recruitmentHeadingId = useId();
   const introductionHeadingId = useId();
@@ -97,6 +99,7 @@ export function SurveyDetailContent({
       </article>
       <SurveyParticipationActions
         surveyId={survey.surveyId}
+        isRefreshing={isRefreshing}
         startAction={survey.startAction}
         certificationAction={survey.certificationAction}
       />

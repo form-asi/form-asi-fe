@@ -6,10 +6,10 @@ import { ApiError } from "@/api/fetcher";
 import { type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
 import { Button } from "@/components/ui/button";
 import { CertificationScreenshotField } from "@/features/explore/components/certification-screenshot-field";
+import { CertificationSkeleton } from "@/features/explore/components/explore-skeletons";
 import { showParticipationNotice } from "@/features/explore/components/participation-notice";
 import { PerceivedDurationField } from "@/features/explore/components/perceived-duration-field";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
@@ -81,7 +81,7 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
       />
     );
   } else if (!survey || (entryNotice && !submitMutation.isSuccess)) {
-    content = <LoadingSpinner label={MESSAGES.loadingDetail} />;
+    content = <CertificationSkeleton />;
   } else {
     content = (
       <form
@@ -108,19 +108,11 @@ export function SurveyCertification({ surveyId }: { surveyId: SurveyId }) {
             size="lg"
             fullWidth
             aria-label={MESSAGES.certification.submit}
-            aria-busy={isSubmitting}
+            loading={isSubmitting}
             disabled={!form.formState.isValid || isSubmitting}
-            className="disabled:border-transparent disabled:bg-(--surface-brand-primary-disabled) disabled:text-primary-foreground"
+            className="disabled:not-data-loading:border-transparent disabled:not-data-loading:bg-(--surface-brand-primary-disabled) disabled:not-data-loading:text-primary-foreground"
           >
-            {isSubmitting ? (
-              <LoadingSpinner
-                placement="inline"
-                label={MESSAGES.certification.submitting}
-                className="py-0"
-              />
-            ) : (
-              MESSAGES.certification.submit
-            )}
+            {MESSAGES.certification.submit}
           </Button>
         </footer>
       </form>

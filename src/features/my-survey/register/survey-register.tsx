@@ -5,9 +5,9 @@ import { AppHeader } from "@/components/common/app-header";
 import { BottomCTA } from "@/components/common/bottom-cta";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { HelpTimeChip } from "@/components/domain/help-time-chip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SurveyRegisterSkeleton } from "@/features/my-survey/components/my-survey-skeletons";
 import { SurveyInfoStep } from "@/features/my-survey/register/components/survey-info-step";
 import { SurveyIntroStep } from "@/features/my-survey/register/components/survey-intro-step";
 import { SurveyScaleStep } from "@/features/my-survey/register/components/survey-scale-step";
@@ -49,9 +49,7 @@ export function SurveyRegister() {
           )
         }
       />
-      {(balanceQuery.isPending || targetOptionsQuery.isPending) && (
-        <LoadingSpinner label={REGISTER_MESSAGES.loading} />
-      )}
+      {(balanceQuery.isPending || targetOptionsQuery.isPending) && <SurveyRegisterSkeleton />}
       {(balanceQuery.isError || targetOptionsQuery.isError) && (
         <div className="p-page-inset">
           <EmptyState

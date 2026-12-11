@@ -1,0 +1,10 @@
+[data-loading] > [data-slot="button-spinner"] {
+  visibility: hidden;
+  animation: button-spinner-reveal 0s 0.3s forwards;
+}
+
+@keyframes button-spinner-reveal {
+  to {
+    visibility: visible;
+  }
+}

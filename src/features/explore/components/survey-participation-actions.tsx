@@ -1,7 +1,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { ActionReason } from "@/api/generated/models";
 import { type SurveyId } from "@/api/survey-response";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { showParticipationNotice } from "@/features/explore/components/participation-notice";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
@@ -15,10 +14,12 @@ export function SurveyParticipationActions({
   startAction,
   certificationAction,
   surveyId,
+  isRefreshing,
 }: {
   startAction: SurveyDetailData["startAction"];
   certificationAction: SurveyDetailData["certificationAction"];
   surveyId: SurveyId;
+  isRefreshing: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,30 +50,22 @@ export function SurveyParticipationActions({
         type="button"
         size="lg"
         fullWidth
-        disabled={!startAction.enabled || isStarting}
+        disabled={!startAction.enabled || isStarting || isRefreshing}
         onClick={() => void handleStartSurvey()}
         aria-label={MESSAGES.startSurvey}
-        aria-busy={isStarting}
-        className="disabled:border-transparent disabled:bg-(--surface-brand-primary-disabled) disabled:text-primary-foreground"
+        loading={isStarting}
+        className="disabled:not-data-loading:border-transparent disabled:not-data-loading:bg-(--surface-brand-primary-disabled) disabled:not-data-loading:text-primary-foreground"
       >
-        {isStarting ? (
-          <LoadingSpinner
-            placement="inline"
-            label={MESSAGES.certification.starting}
-            className="py-0"
-          />
-        ) : (
-          MESSAGES.startSurvey
-        )}
+        {MESSAGES.startSurvey}
       </Button>
       <Button
         type="button"
         variant="secondary"
         size="lg"
         fullWidth
-        disabled={!certificationAction.enabled || isStarting}
+        disabled={!certificationAction.enabled || isStarting || isRefreshing}
         onClick={handleCertifyResponse}
-        className="disabled:border-transparent disabled:bg-(--surface-neutral-primary-disabled)"
+        className="disabled:not-data-loading:border-transparent disabled:not-data-loading:bg-(--surface-neutral-primary-disabled)"
       >
         {MESSAGES.certifyResponse}
       </Button>

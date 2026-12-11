@@ -5,9 +5,9 @@ import { useState } from "react";
 import { AppHeader } from "@/components/common/app-header";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { SettingsSkeleton } from "@/features/my-page/components/my-page-skeletons";
 import { useSettings } from "@/features/my-page/hooks/use-settings";
 import { SETTINGS_MESSAGES as MESSAGES } from "@/features/my-page/settings-messages";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -15,19 +15,13 @@ import { UI_MESSAGES } from "@/lib/ui-messages";
 export function Settings() {
   const router = useRouter();
   const [isLogoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const {
-    notificationQuery,
-    isBusy,
-    isLoggingOut,
-    handleChangeNotifications,
-    handleLogout,
-    handleLogoutError,
-  } = useSettings();
+  const { notificationQuery, isBusy, handleChangeNotifications, handleLogout, handleLogoutError } =
+    useSettings();
   return (
     <>
       <AppHeader title={MESSAGES.title} back={{ onBack: () => router.back() }} />
       <div className="px-page-inset pt-2 pb-10">
-        {notificationQuery.isPending && <LoadingSpinner label={MESSAGES.loading} />}
+        {notificationQuery.isPending && <SettingsSkeleton />}
         {notificationQuery.isError && (
           <EmptyState
             title={MESSAGES.loadFailed}
@@ -57,17 +51,12 @@ export function Settings() {
           variant="ghost"
           size="lg"
           fullWidth
-          className="justify-start rounded-none px-3 text-label-lg font-normal"
+          className="justify-start rounded-none border-0 px-3 text-label-lg font-normal"
           onClick={() => setLogoutConfirmOpen(true)}
           disabled={isBusy}
           aria-label={MESSAGES.logout}
-          aria-busy={isLoggingOut}
         >
-          {isLoggingOut ? (
-            <LoadingSpinner placement="inline" label={MESSAGES.loggingOut} className="py-0" />
-          ) : (
-            MESSAGES.logout
-          )}
+          {MESSAGES.logout}
         </Button>
       </div>
       <ConfirmDialog
@@ -75,16 +64,7 @@ export function Settings() {
         onOpenChange={setLogoutConfirmOpen}
         title={MESSAGES.logoutConfirmTitle}
         description={MESSAGES.logoutConfirmDescription}
-        confirmLabel={
-          isLoggingOut ? (
-            <>
-              <LoadingSpinner placement="inline" label={MESSAGES.loggingOut} className="py-0" />
-              <span className="sr-only">{MESSAGES.logout}</span>
-            </>
-          ) : (
-            MESSAGES.logout
-          )
-        }
+        confirmLabel={MESSAGES.logout}
         cancelLabel={MESSAGES.cancelLogout}
         onConfirm={handleLogout}
         onConfirmError={handleLogoutError}

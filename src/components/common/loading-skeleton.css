@@ -1,0 +1,10 @@
+[data-slot="loading-skeleton"] {
+  visibility: hidden;
+  animation: skeleton-reveal 0s 0.3s forwards;
+}
+
+@keyframes skeleton-reveal {
+  to {
+    visibility: visible;
+  }
+}

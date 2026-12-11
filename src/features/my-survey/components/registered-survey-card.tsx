@@ -5,6 +5,7 @@ import { RecruitmentSummary } from "@/features/my-survey/components/recruitment-
 import { type RegisteredSurvey } from "@/features/my-survey/lib/my-survey-response";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 
 export function RegisteredSurveyCard({
   survey,
@@ -27,10 +28,17 @@ export function RegisteredSurveyCard({
         </p>
         <RecruitmentSummary survey={survey} />
       </Link>
-      <div className="grid grid-cols-2 gap-2 border-t border-line-subtle p-3">
-        <Button variant="secondary" size="sm" onClick={onCloseSurvey} disabled={!survey.canClose}>
-          {survey.canClose ? MESSAGES.earlyClose : MESSAGES.completed}
-        </Button>
+      <div
+        className={cn(
+          "grid gap-2 border-t border-line-subtle p-3",
+          survey.canClose && "grid-cols-2",
+        )}
+      >
+        {survey.canClose && (
+          <Button variant="secondary" size="sm" onClick={onCloseSurvey}>
+            {MESSAGES.earlyClose}
+          </Button>
+        )}
         <Button
           variant="inverse"
           size="sm"

@@ -4,12 +4,12 @@ import Link from "next/link";
 import { type ReactNode } from "react";
 import { type SurveyId } from "@/api/survey-response";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { buttonVariants } from "@/components/ui/button";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
 import { HomeEmptyState } from "@/features/home/components/home-empty-state";
 import { HomeGoalHeader } from "@/features/home/components/home-goal-header";
 import { HomeGoalSurveys } from "@/features/home/components/home-goal-surveys";
+import { HomeSkeleton } from "@/features/home/components/home-skeleton";
 import { RecommendedSurveyCard } from "@/features/home/components/recommended-survey-card";
 import { HOME_MESSAGES } from "@/features/home/home-messages";
 import { useTodayRecommendations } from "@/features/home/hooks/use-today-recommendations";
@@ -26,7 +26,7 @@ export function Home() {
   }
   let goalContent: ReactNode = null;
   if (recommendationsQuery.isPending) {
-    goalContent = <LoadingSpinner label={HOME_MESSAGES.loading} className="min-h-40" />;
+    return <HomeSkeleton />;
   } else if (recommendationsQuery.isError || !recommendations) {
     goalContent = (
       <EmptyState

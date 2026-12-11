@@ -44,7 +44,12 @@ export function ExploreFilterChips({
           }}
         >
           {Object.values(ExploreDuration).map((duration) => (
-            <ToggleGroupItem key={duration} value={duration} size="chip" className="h-8.5!">
+            <ToggleGroupItem
+              key={duration}
+              value={duration}
+              size="chip"
+              className="h-8.5! transition-none"
+            >
               {EXPLORE_DURATION_LABELS[duration]}
             </ToggleGroupItem>
           ))}

@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { type ResponseId, type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
 import { Button } from "@/components/ui/button";
+import { ReportSkeleton } from "@/features/my-survey/components/my-survey-skeletons";
 import { ReportDetailsField } from "@/features/my-survey/components/report-details-field";
 import { ReportEvidenceField } from "@/features/my-survey/components/report-evidence-field";
 import { ReportReasonField } from "@/features/my-survey/components/report-reason-field";
@@ -74,15 +74,11 @@ function ReportResponseForm({
           size="lg"
           fullWidth
           aria-label={MESSAGES.submit}
-          aria-busy={isSubmitting}
+          loading={isSubmitting}
           disabled={!form.formState.isValid || isSubmitting}
-          className="disabled:border-transparent disabled:bg-(--surface-negative-primary-disabled) disabled:text-primary-foreground"
+          className="disabled:not-data-loading:border-transparent disabled:not-data-loading:bg-(--surface-negative-primary-disabled) disabled:not-data-loading:text-primary-foreground"
         >
-          {isSubmitting ? (
-            <LoadingSpinner placement="inline" label={MESSAGES.submitting} className="py-0" />
-          ) : (
-            MESSAGES.submit
-          )}
+          {MESSAGES.submit}
         </Button>
       </footer>
     </form>
@@ -107,7 +103,7 @@ export function ReportResponse({
   const reportableResponse = isReportable ? response : undefined;
 
   let content;
-  if (responsesQuery.isPending) content = <LoadingSpinner label={MESSAGES.loading} />;
+  if (responsesQuery.isPending) content = <ReportSkeleton />;
   else if (responsesQuery.isError)
     content = (
       <EmptyState

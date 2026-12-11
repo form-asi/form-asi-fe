@@ -5,8 +5,8 @@ import { ApiError } from "@/api/fetcher";
 import { type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
+import { SurveyDetailSkeleton } from "@/features/explore/components/explore-skeletons";
 import { SurveyDetailContent } from "@/features/explore/components/survey-detail-content";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
 import { useReturnFromExternalSurvey } from "@/features/explore/hooks/use-return-from-external-survey";
@@ -45,11 +45,15 @@ function SurveyDetailResult({ surveyId, returnTo }: { surveyId: SurveyId; return
       </div>
     );
   }
-  if (surveyQuery.data === undefined || !profileOptionsQuery.data || surveyQuery.isFetching) {
-    return <LoadingSpinner label={MESSAGES.loadingDetail} />;
+  if (surveyQuery.data === undefined || !profileOptionsQuery.data) {
+    return <SurveyDetailSkeleton />;
   }
   return (
-    <SurveyDetailContent survey={surveyQuery.data} profileOptions={profileOptionsQuery.data} />
+    <SurveyDetailContent
+      survey={surveyQuery.data}
+      profileOptions={profileOptionsQuery.data}
+      isRefreshing={isFetching}
+    />
   );
 }
 
