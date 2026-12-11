@@ -24,7 +24,7 @@ export function ExploreFilterChips({
         <Button
           variant="inverse"
           size="sm"
-          className="h-8.5 rounded-full px-3 text-label-lg"
+          className="h-8.5! rounded-full px-3 text-label-lg"
           aria-haspopup="dialog"
           aria-expanded={filterOpen}
           onClick={onOpenFilter}
@@ -44,7 +44,7 @@ export function ExploreFilterChips({
           }}
         >
           {Object.values(ExploreDuration).map((duration) => (
-            <ToggleGroupItem key={duration} value={duration} size="chip" className="h-8.5">
+            <ToggleGroupItem key={duration} value={duration} size="chip" className="h-8.5!">
               {EXPLORE_DURATION_LABELS[duration]}
             </ToggleGroupItem>
           ))}

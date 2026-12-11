@@ -1,5 +1,7 @@
 export const EXPLORE_MESSAGES = {
   title: "전체 설문",
+  emptyCount: "총 0개",
+  changeSort: "설문 정렬 변경",
   detailTitle: "설문 상세",
   loadingList: "설문 목록을 불러오고 있어요",
   loadMore: "더 보기",

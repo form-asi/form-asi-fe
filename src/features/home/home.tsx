@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { buttonVariants } from "@/components/ui/button";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
+import { HomeEmptyState } from "@/features/home/components/home-empty-state";
 import { HomeGoalHeader } from "@/features/home/components/home-goal-header";
 import { HomeGoalSurveys } from "@/features/home/components/home-goal-surveys";
 import { RecommendedSurveyCard } from "@/features/home/components/recommended-survey-card";
@@ -41,7 +42,7 @@ export function Home() {
       />
     );
   } else if (recommendations.goalSurveys.length + recommendations.moreSurveys.length === 0) {
-    goalContent = <EmptyState {...HOME_MESSAGES.empty} appearance="plain" />;
+    return <HomeEmptyState />;
   } else if (recommendations.goalSurveys.length > 0) {
     goalContent = (
       <>

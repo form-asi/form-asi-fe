@@ -34,9 +34,6 @@ export function serializeExploreFilter(filter: ExploreFilter) {
   if (filter.excludeProfileMismatch) query.set("excludeProfileMismatch", "true");
   return query.toString();
 }
-export function isDefaultExploreFilter(filter: ExploreFilter) {
-  return serializeExploreFilter(filter) === "";
-}
 export function getExploreFilterRoute(filter: ExploreFilter) {
   const query = serializeExploreFilter(filter);
   return query ? `${ROUTES.explore}?${query}` : ROUTES.explore;

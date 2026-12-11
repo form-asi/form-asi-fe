@@ -11,8 +11,9 @@ export const HOME_MESSAGES = {
   hidden: "홈 목록에서 제거했어요. 전체 설문에선 계속 확인할 수 있어요.",
   completed: "응답 완료",
   empty: {
-    title: "지금 추천할 설문이 없어요",
-    description: "전체 설문에서 참여할 설문을 찾아보세요",
+    title: "현재 내 프로필 조건에 맞는 설문이 없어요",
+    description: "새 설문이 올라오면 추천해 드릴게요.",
+    refreshNotice: "추천은 매일 자정에 업데이트돼요.",
   },
   unknownError: "UNKNOWN_ERROR",
 } as const;
