@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { ExploreEmptyState } from "@/features/explore/components/explore-empty-state";
 import { ExploreFilterChips } from "@/features/explore/components/explore-filter-chips";
 import { ExploreFilterSheet } from "@/features/explore/components/explore-filter-sheet";
+import {
+  ExploreListSkeleton,
+  ExploreSkeleton,
+} from "@/features/explore/components/explore-skeletons";
 import { ExploreSortSelect } from "@/features/explore/components/explore-sort-select";
 import { SurveyCard } from "@/features/explore/components/survey-card";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
@@ -31,6 +35,7 @@ function ExploreResults({
     profileOptionsQuery.data &&
     !profileOptionsQuery.error;
   const isFetching = surveysQuery.isFetching || profileOptionsQuery.isFetching;
+  const paginationLabel = surveysQuery.isFetchNextPageError ? UI_MESSAGES.retry : MESSAGES.loadMore;
   const handleRetrySurveys = () => {
     void Promise.all([surveysQuery.refetch(), profileOptionsQuery.refetch()]);
   };
@@ -46,16 +51,14 @@ function ExploreResults({
       </div>
     );
   }
-  if (!surveysQuery.data || !profileOptionsQuery.data)
-    return <LoadingSpinner label={MESSAGES.loadingList} />;
-  if (surveysQuery.data.length === 0 && !surveysQuery.hasNextPage) {
-    if (surveysQuery.isPlaceholderData) return null;
+  if (!surveysQuery.data || !profileOptionsQuery.data) return <ExploreListSkeleton />;
+  if (surveysQuery.data.surveys.length === 0 && !surveysQuery.data.hasNextPage) {
     return <ExploreEmptyState />;
   }
   return (
     <>
       <ul className="divide-y divide-line-subtle">
-        {surveysQuery.data.map((survey) => (
+        {surveysQuery.data.surveys.map((survey) => (
           <li key={survey.surveyId}>
             <SurveyCard
               survey={survey}
@@ -65,28 +68,33 @@ function ExploreResults({
           </li>
         ))}
       </ul>
-      {surveysQuery.isFetchingNextPage && (
-        <LoadingSpinner placement="inline" label={MESSAGES.loadingList} />
-      )}
-      {surveysQuery.hasNextPage &&
-        !surveysQuery.isFetchingNextPage &&
-        !surveysQuery.isPlaceholderData && (
-          <div className="flex flex-col gap-3 p-page-inset">
-            {surveysQuery.isFetchNextPageError && (
-              <p role="alert" className="text-center text-body-md text-destructive">
-                {surveysQuery.error.message}
-              </p>
+      {surveysQuery.data.hasNextPage && (
+        <div className="flex flex-col gap-3 p-page-inset">
+          {surveysQuery.isFetchNextPageError && (
+            <p role="alert" className="text-center text-body-md text-destructive">
+              {surveysQuery.error.message}
+            </p>
+          )}
+          <Button
+            variant="secondary"
+            fullWidth
+            disabled={surveysQuery.isFetching}
+            aria-label={paginationLabel}
+            aria-busy={surveysQuery.isFetchingNextPage}
+            onClick={() => void surveysQuery.fetchNextPage({ cancelRefetch: false })}
+          >
+            {surveysQuery.isFetchingNextPage ? (
+              <LoadingSpinner
+                placement="inline"
+                label={MESSAGES.loadingList}
+                className="p-0 [&>svg]:size-4"
+              />
+            ) : (
+              paginationLabel
             )}
-            <Button
-              variant="secondary"
-              fullWidth
-              disabled={surveysQuery.isFetching}
-              onClick={() => void surveysQuery.fetchNextPage({ cancelRefetch: false })}
-            >
-              {surveysQuery.isFetchNextPageError ? UI_MESSAGES.retry : MESSAGES.loadMore}
-            </Button>
-          </div>
-        )}
+          </Button>
+        </div>
+      )}
     </>
   );
 }
@@ -97,8 +105,8 @@ function ExploreContent() {
   const filter = parseExploreFilter(searchParams);
   const queries = useExploreSurveys(filter);
   const isEmptyResult =
-    queries.surveysQuery.data?.length === 0 &&
-    !queries.surveysQuery.hasNextPage &&
+    queries.surveysQuery.data?.surveys.length === 0 &&
+    !queries.surveysQuery.data.hasNextPage &&
     !queries.surveysQuery.isPlaceholderData &&
     !queries.surveysQuery.isError &&
     queries.profileOptionsQuery.isSuccess;
@@ -122,9 +130,6 @@ function ExploreContent() {
           onSelectSort={(sort) => handleApplyFilter({ ...filter, sort })}
         />
       </div>
-      {queries.surveysQuery.isPlaceholderData && (
-        <LoadingSpinner placement="inline" label={MESSAGES.loadingList} className="py-2" />
-      )}
       <div aria-busy={queries.surveysQuery.isFetching}>
         <ExploreResults filter={filter} {...queries} />
       </div>
@@ -140,7 +145,7 @@ function ExploreContent() {
 }
 export function Explore() {
   return (
-    <Suspense fallback={<LoadingSpinner label={MESSAGES.loadingList} />}>
+    <Suspense fallback={<ExploreSkeleton />}>
       <ExploreContent />
     </Suspense>
   );

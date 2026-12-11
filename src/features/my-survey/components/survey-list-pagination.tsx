@@ -17,9 +17,8 @@ type SurveyListPaginationProps = {
 };
 
 export function SurveyListPagination({ query }: SurveyListPaginationProps) {
-  if (query.isFetchingNextPage)
-    return <LoadingSpinner placement="inline" label={MESSAGES.loading} />;
   if (!query.hasNextPage) return null;
+  const paginationLabel = query.isFetchNextPageError ? UI_MESSAGES.retry : MESSAGES.loadMore;
   return (
     <div className="flex flex-col gap-3 py-4">
       {query.isFetchNextPageError && (
@@ -31,9 +30,19 @@ export function SurveyListPagination({ query }: SurveyListPaginationProps) {
         variant="secondary"
         fullWidth
         disabled={query.isFetching}
+        aria-label={paginationLabel}
+        aria-busy={query.isFetchingNextPage}
         onClick={() => void query.fetchNextPage({ cancelRefetch: false })}
       >
-        {query.isFetchNextPageError ? UI_MESSAGES.retry : MESSAGES.loadMore}
+        {query.isFetchingNextPage ? (
+          <LoadingSpinner
+            placement="inline"
+            label={MESSAGES.loading}
+            className="p-0 [&>svg]:size-4"
+          />
+        ) : (
+          paginationLabel
+        )}
       </Button>
     </div>
   );

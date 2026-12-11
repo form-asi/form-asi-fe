@@ -4,8 +4,8 @@ import { useRef } from "react";
 import { type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
+import { ReceivedResponsesSkeleton } from "@/features/my-survey/components/my-survey-skeletons";
 import { ReceivedResponseCard } from "@/features/my-survey/components/received-response-card";
 import { ReceivedResponseDialog } from "@/features/my-survey/components/received-response-dialog";
 import { RecruitmentSummary } from "@/features/my-survey/components/recruitment-summary";
@@ -25,7 +25,7 @@ function ReceivedResponseList({ surveyId }: { surveyId: SurveyId }) {
     refreshedScreenshots.current = true;
     void responsesQuery.refetch();
   }
-  if (responsesQuery.isPending) return <LoadingSpinner label={MESSAGES.loadingResponses} />;
+  if (responsesQuery.isPending) return <ReceivedResponsesSkeleton />;
   if (responsesQuery.isError)
     return (
       <EmptyState

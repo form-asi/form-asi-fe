@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
+import { PageSkeleton } from "@/components/common/loading-skeleton";
 import { EXPLORE_MESSAGES } from "@/features/explore/explore-messages";
 import { SurveyCertification } from "@/features/explore/survey-certification";
 import { requireRouteId } from "@/lib/route-params";
@@ -12,7 +12,7 @@ async function CertificationRoute({ params }: PageProps<"/explore/[surveyId]/cer
 
 export default function SurveyCertificationPage(props: PageProps<"/explore/[surveyId]/certify">) {
   return (
-    <Suspense fallback={<LoadingSpinner label={EXPLORE_MESSAGES.loadingDetail} />}>
+    <Suspense fallback={<PageSkeleton label={EXPLORE_MESSAGES.loadingDetail} />}>
       <CertificationRoute {...props} />
     </Suspense>
   );

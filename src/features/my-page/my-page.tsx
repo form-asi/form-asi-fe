@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useMe } from "@/api/generated/endpoints/user/user";
 import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { MyHelpTimeCard } from "@/features/my-page/components/my-help-time-card";
 import { MyPageProfile } from "@/features/my-page/components/my-page-profile";
+import { MyPageSkeleton } from "@/features/my-page/components/my-page-skeletons";
 import { type MyPageSummary, parseMyPageSummary } from "@/features/my-page/lib/my-page-summary";
 import { MY_PAGE_MESSAGES } from "@/features/my-page/my-page-messages";
 import { ROUTES } from "@/lib/routes";
@@ -16,7 +16,7 @@ export function MyPage() {
   const currentUserQuery = useMe<MyPageSummary, Error>({ query: { select: parseMyPageSummary } });
   return (
     <div className="flex flex-col gap-5 p-page-inset pb-10">
-      {currentUserQuery.isPending && <LoadingSpinner label={MY_PAGE_MESSAGES.loading} />}
+      {currentUserQuery.isPending && <MyPageSkeleton />}
       {currentUserQuery.isError && (
         <EmptyState
           title={MY_PAGE_MESSAGES.loadFailed}

@@ -7,9 +7,9 @@ import { ReportStatus } from "@/api/generated/models";
 import { type ResponseId, type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
 import { Badge } from "@/components/ui/badge";
+import { ReportSkeleton } from "@/features/my-survey/components/my-survey-skeletons";
 import {
   getReportReasonLabel,
   parseReportDetail,
@@ -121,7 +121,7 @@ export function ReportDetail({
   });
 
   let content;
-  if (reportQuery.isPending) content = <LoadingSpinner label={MESSAGES.loading} />;
+  if (reportQuery.isPending) content = <ReportSkeleton />;
   else if (reportQuery.isError)
     content = (
       <EmptyState

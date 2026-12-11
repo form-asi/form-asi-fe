@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { CurrentHelpTime } from "@/components/domain/current-help-time";
 import { Button } from "@/components/ui/button";
+import { ReportSkeleton } from "@/features/my-survey/components/my-survey-skeletons";
 import { ReportDetailsField } from "@/features/my-survey/components/report-details-field";
 import { ReportEvidenceField } from "@/features/my-survey/components/report-evidence-field";
 import { ReportReasonField } from "@/features/my-survey/components/report-reason-field";
@@ -107,7 +108,7 @@ export function ReportResponse({
   const reportableResponse = isReportable ? response : undefined;
 
   let content;
-  if (responsesQuery.isPending) content = <LoadingSpinner label={MESSAGES.loading} />;
+  if (responsesQuery.isPending) content = <ReportSkeleton />;
   else if (responsesQuery.isError)
     content = (
       <EmptyState

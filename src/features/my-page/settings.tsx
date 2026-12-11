@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { SettingsSkeleton } from "@/features/my-page/components/my-page-skeletons";
 import { useSettings } from "@/features/my-page/hooks/use-settings";
 import { SETTINGS_MESSAGES as MESSAGES } from "@/features/my-page/settings-messages";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -27,7 +28,7 @@ export function Settings() {
     <>
       <AppHeader title={MESSAGES.title} back={{ onBack: () => router.back() }} />
       <div className="px-page-inset pt-2 pb-10">
-        {notificationQuery.isPending && <LoadingSpinner label={MESSAGES.loading} />}
+        {notificationQuery.isPending && <SettingsSkeleton />}
         {notificationQuery.isError && (
           <EmptyState
             title={MESSAGES.loadFailed}

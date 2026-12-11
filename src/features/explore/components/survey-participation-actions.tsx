@@ -15,10 +15,12 @@ export function SurveyParticipationActions({
   startAction,
   certificationAction,
   surveyId,
+  isRefreshing,
 }: {
   startAction: SurveyDetailData["startAction"];
   certificationAction: SurveyDetailData["certificationAction"];
   surveyId: SurveyId;
+  isRefreshing: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,7 +51,7 @@ export function SurveyParticipationActions({
         type="button"
         size="lg"
         fullWidth
-        disabled={!startAction.enabled || isStarting}
+        disabled={!startAction.enabled || isStarting || isRefreshing}
         onClick={() => void handleStartSurvey()}
         aria-label={MESSAGES.startSurvey}
         aria-busy={isStarting}
@@ -70,7 +72,7 @@ export function SurveyParticipationActions({
         variant="secondary"
         size="lg"
         fullWidth
-        disabled={!certificationAction.enabled || isStarting}
+        disabled={!certificationAction.enabled || isStarting || isRefreshing}
         onClick={handleCertifyResponse}
         className="disabled:border-transparent disabled:bg-(--surface-neutral-primary-disabled)"
       >
