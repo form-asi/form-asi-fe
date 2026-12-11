@@ -3,7 +3,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { ExploreEmptyState } from "@/features/explore/components/explore-empty-state";
 import { ExploreFilterChips } from "@/features/explore/components/explore-filter-chips";
@@ -80,18 +79,10 @@ function ExploreResults({
             fullWidth
             disabled={surveysQuery.isFetching}
             aria-label={paginationLabel}
-            aria-busy={surveysQuery.isFetchingNextPage}
+            loading={surveysQuery.isFetchingNextPage}
             onClick={() => void surveysQuery.fetchNextPage({ cancelRefetch: false })}
           >
-            {surveysQuery.isFetchingNextPage ? (
-              <LoadingSpinner
-                placement="inline"
-                label={MESSAGES.loadingList}
-                className="p-0 [&>svg]:size-4"
-              />
-            ) : (
-              paginationLabel
-            )}
+            {paginationLabel}
           </Button>
         </div>
       )}

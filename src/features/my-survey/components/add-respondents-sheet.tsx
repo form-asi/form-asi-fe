@@ -8,7 +8,6 @@ import { useQuoteTargetIncrease } from "@/api/generated/endpoints/survey/survey"
 import { useMe } from "@/api/generated/endpoints/user/user";
 import { EmptyState } from "@/components/common/empty-state";
 import { FormField } from "@/components/common/form-field";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import {
   type AddRespondentsValues,
@@ -169,17 +168,9 @@ export function AddRespondentsSheet({
                   variant="inverse"
                   fullWidth
                   disabled={!canAdd || isSubmitting}
-                  aria-busy={isSubmitting}
+                  loading={isSubmitting}
                 >
-                  {isSubmitting ? (
-                    <LoadingSpinner
-                      placement="inline"
-                      label={MESSAGES.adding}
-                      className="p-0 [&>svg]:size-4"
-                    />
-                  ) : (
-                    MESSAGES.addCount(respondentCount)
-                  )}
+                  {MESSAGES.addCount(respondentCount)}
                 </Button>
               </fieldset>
             </form>

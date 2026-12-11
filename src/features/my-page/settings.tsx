@@ -5,7 +5,6 @@ import { useState } from "react";
 import { AppHeader } from "@/components/common/app-header";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SettingsSkeleton } from "@/features/my-page/components/my-page-skeletons";
@@ -62,13 +61,9 @@ export function Settings() {
           onClick={() => setLogoutConfirmOpen(true)}
           disabled={isBusy}
           aria-label={MESSAGES.logout}
-          aria-busy={isLoggingOut}
+          loading={isLoggingOut}
         >
-          {isLoggingOut ? (
-            <LoadingSpinner placement="inline" label={MESSAGES.loggingOut} className="py-0" />
-          ) : (
-            MESSAGES.logout
-          )}
+          {MESSAGES.logout}
         </Button>
       </div>
       <ConfirmDialog
@@ -76,16 +71,7 @@ export function Settings() {
         onOpenChange={setLogoutConfirmOpen}
         title={MESSAGES.logoutConfirmTitle}
         description={MESSAGES.logoutConfirmDescription}
-        confirmLabel={
-          isLoggingOut ? (
-            <>
-              <LoadingSpinner placement="inline" label={MESSAGES.loggingOut} className="py-0" />
-              <span className="sr-only">{MESSAGES.logout}</span>
-            </>
-          ) : (
-            MESSAGES.logout
-          )
-        }
+        confirmLabel={MESSAGES.logout}
         cancelLabel={MESSAGES.cancelLogout}
         onConfirm={handleLogout}
         onConfirmError={handleLogoutError}

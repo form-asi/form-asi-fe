@@ -57,6 +57,7 @@ export function ProfileNicknameField({
                 variant="inverse"
                 size="xs"
                 className="rounded-sm px-2.5"
+                loading={isChecking}
                 disabled={
                   isChecking ||
                   isNicknameConfirmed ||
@@ -65,7 +66,7 @@ export function ProfileNicknameField({
                 }
                 onClick={() => handleCheckNickname(field.value)}
               >
-                {isChecking ? PROFILE_MESSAGES.checkingNickname : PROFILE_MESSAGES.checkNickname}
+                {PROFILE_MESSAGES.checkNickname}
               </Button>
             }
           />

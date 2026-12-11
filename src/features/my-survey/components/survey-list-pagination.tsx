@@ -1,5 +1,4 @@
 import { type UseInfiniteQueryResult } from "@tanstack/react-query";
-import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { MY_SURVEY_MESSAGES as MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { UI_MESSAGES } from "@/lib/ui-messages";
@@ -31,18 +30,10 @@ export function SurveyListPagination({ query }: SurveyListPaginationProps) {
         fullWidth
         disabled={query.isFetching}
         aria-label={paginationLabel}
-        aria-busy={query.isFetchingNextPage}
+        loading={query.isFetchingNextPage}
         onClick={() => void query.fetchNextPage({ cancelRefetch: false })}
       >
-        {query.isFetchingNextPage ? (
-          <LoadingSpinner
-            placement="inline"
-            label={MESSAGES.loading}
-            className="p-0 [&>svg]:size-4"
-          />
-        ) : (
-          paginationLabel
-        )}
+        {paginationLabel}
       </Button>
     </div>
   );
