@@ -1,14 +1,9 @@
 import { Drawer } from "@base-ui/react/drawer";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { ExploreSort } from "@/api/generated/models";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  EXPLORE_SORT_LABELS,
-  EXPLORE_FILTER_MESSAGES as MESSAGES,
-} from "@/features/explore/explore-filter-options";
+import { EXPLORE_FILTER_MESSAGES as MESSAGES } from "@/features/explore/explore-filter-options";
 import {
   DEFAULT_EXPLORE_FILTER,
   type ExploreFilter,
@@ -50,43 +45,10 @@ export function ExploreFilterSheet({
                 </Drawer.Title>
                 <Drawer.Description className="sr-only">{MESSAGES.description}</Drawer.Description>
                 <div className="flex flex-col gap-3 px-page-inset">
-                  <fieldset className="min-w-0">
-                    <legend className="mb-1.5 pl-0.5 text-label-md font-semibold">
-                      {MESSAGES.sort}
-                    </legend>
-                    <Controller
-                      control={form.control}
-                      name="sort"
-                      render={({ field }) => (
-                        <ToggleGroup
-                          aria-label={MESSAGES.sort}
-                          value={[field.value]}
-                          className="flex-wrap overflow-visible p-0"
-                          onValueChange={(selected) => {
-                            const nextSort = Object.values(ExploreSort).find(
-                              (sort) => sort === selected[0],
-                            );
-                            if (nextSort) field.onChange(nextSort);
-                          }}
-                        >
-                          {Object.values(ExploreSort).map((sort) => (
-                            <ToggleGroupItem
-                              key={sort}
-                              value={sort}
-                              size="chip"
-                              className="text-label-md"
-                            >
-                              {EXPLORE_SORT_LABELS[sort]}
-                            </ToggleGroupItem>
-                          ))}
-                        </ToggleGroup>
-                      )}
-                    />
-                  </fieldset>
                   {(["excludeParticipated", "excludeProfileMismatch"] as const).map((name) => (
                     <label
                       key={name}
-                      className="flex items-center justify-between gap-3 border-t border-line-subtle pt-4 pb-1 text-body-md"
+                      className="flex items-center justify-between gap-3 border-t border-line-subtle pt-4 pb-1 text-body-md first:border-0 first:pt-1"
                     >
                       {MESSAGES[name]}
                       <Controller
@@ -111,7 +73,11 @@ export function ExploreFilterSheet({
                   variant="secondary"
                   className="h-10"
                   onClick={() =>
-                    form.reset({ ...DEFAULT_EXPLORE_FILTER, duration: filter.duration })
+                    form.reset({
+                      ...DEFAULT_EXPLORE_FILTER,
+                      duration: filter.duration,
+                      sort: filter.sort,
+                    })
                   }
                 >
                   {MESSAGES.reset}

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ExploreEmptyState } from "@/features/explore/components/explore-empty-state";
 import { ExploreFilterChips } from "@/features/explore/components/explore-filter-chips";
 import { ExploreFilterSheet } from "@/features/explore/components/explore-filter-sheet";
+import { ExploreSortSelect } from "@/features/explore/components/explore-sort-select";
 import { SurveyCard } from "@/features/explore/components/survey-card";
 import { EXPLORE_MESSAGES as MESSAGES } from "@/features/explore/explore-messages";
 import { useExploreSurveys } from "@/features/explore/hooks/use-explore-surveys";
@@ -22,8 +23,7 @@ function ExploreResults({
   filter,
   surveysQuery,
   profileOptionsQuery,
-  onOpenFilter,
-}: ReturnType<typeof useExploreSurveys> & { filter: ExploreFilter; onOpenFilter: () => void }) {
+}: ReturnType<typeof useExploreSurveys> & { filter: ExploreFilter }) {
   const error = profileOptionsQuery.error ?? surveysQuery.error;
   const canKeepSurveys =
     surveysQuery.isFetchNextPageError &&
@@ -50,7 +50,7 @@ function ExploreResults({
     return <LoadingSpinner label={MESSAGES.loadingList} />;
   if (surveysQuery.data.length === 0 && !surveysQuery.hasNextPage) {
     if (surveysQuery.isPlaceholderData) return null;
-    return <ExploreEmptyState sort={filter.sort} onOpenFilter={onOpenFilter} />;
+    return <ExploreEmptyState />;
   }
   return (
     <>
@@ -96,6 +96,12 @@ function ExploreContent() {
   const searchParams = useSearchParams();
   const filter = parseExploreFilter(searchParams);
   const queries = useExploreSurveys(filter);
+  const isEmptyResult =
+    queries.surveysQuery.data?.length === 0 &&
+    !queries.surveysQuery.hasNextPage &&
+    !queries.surveysQuery.isPlaceholderData &&
+    !queries.surveysQuery.isError &&
+    queries.profileOptionsQuery.isSuccess;
   const [filterOpen, setFilterOpen] = useState(false);
   function handleApplyFilter(nextFilter: ExploreFilter) {
     router.replace(getExploreFilterRoute(nextFilter), { scroll: false });
@@ -109,11 +115,18 @@ function ExploreContent() {
         onOpenFilter={() => setFilterOpen(true)}
         filterOpen={filterOpen}
       />
+      <div className="mt-2.5 flex items-center justify-between gap-4 border-t border-line-subtle pt-1.5 pr-3 pl-page-inset text-foreground-secondary">
+        {isEmptyResult && <p className="text-label-sm font-medium">{MESSAGES.emptyCount}</p>}
+        <ExploreSortSelect
+          sort={filter.sort}
+          onSelectSort={(sort) => handleApplyFilter({ ...filter, sort })}
+        />
+      </div>
       {queries.surveysQuery.isPlaceholderData && (
         <LoadingSpinner placement="inline" label={MESSAGES.loadingList} className="py-2" />
       )}
       <div aria-busy={queries.surveysQuery.isFetching}>
-        <ExploreResults filter={filter} {...queries} onOpenFilter={() => setFilterOpen(true)} />
+        <ExploreResults filter={filter} {...queries} />
       </div>
       {filterOpen && (
         <ExploreFilterSheet
