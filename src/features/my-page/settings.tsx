@@ -15,14 +15,8 @@ import { UI_MESSAGES } from "@/lib/ui-messages";
 export function Settings() {
   const router = useRouter();
   const [isLogoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const {
-    notificationQuery,
-    isBusy,
-    isLoggingOut,
-    handleChangeNotifications,
-    handleLogout,
-    handleLogoutError,
-  } = useSettings();
+  const { notificationQuery, isBusy, handleChangeNotifications, handleLogout, handleLogoutError } =
+    useSettings();
   return (
     <>
       <AppHeader title={MESSAGES.title} back={{ onBack: () => router.back() }} />
@@ -57,11 +51,10 @@ export function Settings() {
           variant="ghost"
           size="lg"
           fullWidth
-          className="justify-start rounded-none px-3 text-label-lg font-normal"
+          className="justify-start rounded-none border-0 px-3 text-label-lg font-normal"
           onClick={() => setLogoutConfirmOpen(true)}
           disabled={isBusy}
           aria-label={MESSAGES.logout}
-          loading={isLoggingOut}
         >
           {MESSAGES.logout}
         </Button>
