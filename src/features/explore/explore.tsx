@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,6 @@ function ExploreResults({
 }
 
 function ExploreContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const filter = parseExploreFilter(searchParams);
   const queries = useExploreSurveys(filter);
@@ -102,15 +101,21 @@ function ExploreContent() {
     !queries.surveysQuery.isError &&
     queries.profileOptionsQuery.isSuccess;
   const [filterOpen, setFilterOpen] = useState(false);
-  function handleApplyFilter(nextFilter: ExploreFilter) {
-    router.replace(getExploreFilterRoute(nextFilter), { scroll: false });
+  function handleApplyFilter(filterChanges: Partial<ExploreFilter>) {
+    const currentFilter = parseExploreFilter(new URLSearchParams(window.location.search));
+    // 목록은 클라이언트 쿼리로 갱신하므로 선택 표시가 서버 경로 전환을 기다리지 않게 한다.
+    window.history.replaceState(
+      null,
+      "",
+      getExploreFilterRoute({ ...currentFilter, ...filterChanges }),
+    );
     setFilterOpen(false);
   }
   return (
     <div className="pt-2.5 pb-4">
       <ExploreFilterChips
         duration={filter.duration}
-        onSelectDuration={(duration) => handleApplyFilter({ ...filter, duration })}
+        onSelectDuration={(duration) => handleApplyFilter({ duration })}
         onOpenFilter={() => setFilterOpen(true)}
         filterOpen={filterOpen}
       />
@@ -118,7 +123,7 @@ function ExploreContent() {
         {isEmptyResult && <p className="text-label-sm font-medium">{MESSAGES.emptyCount}</p>}
         <ExploreSortSelect
           sort={filter.sort}
-          onSelectSort={(sort) => handleApplyFilter({ ...filter, sort })}
+          onSelectSort={(sort) => handleApplyFilter({ sort })}
         />
       </div>
       <div aria-busy={queries.surveysQuery.isFetching}>
