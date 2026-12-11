@@ -76,8 +76,13 @@ function ConfirmDialog({
       size="lg"
       disabled={isPending}
       onClick={handleConfirm}
+      className={isPending ? "px-0" : undefined}
     >
-      {isPending ? <LoadingSpinner label={title} className="p-0" /> : confirmLabel}
+      {isPending ? (
+        <LoadingSpinner placement="inline" label={title} className="p-0" />
+      ) : (
+        confirmLabel
+      )}
     </AlertDialogAction>
   );
 

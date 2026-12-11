@@ -56,7 +56,11 @@ export function SurveyParticipationActions({
         className="disabled:border-transparent disabled:bg-(--surface-brand-primary-disabled) disabled:text-primary-foreground"
       >
         {isStarting ? (
-          <LoadingSpinner label={MESSAGES.certification.starting} className="py-0" />
+          <LoadingSpinner
+            placement="inline"
+            label={MESSAGES.certification.starting}
+            className="py-0"
+          />
         ) : (
           MESSAGES.startSurvey
         )}

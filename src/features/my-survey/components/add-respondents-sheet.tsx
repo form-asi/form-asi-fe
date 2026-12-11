@@ -172,7 +172,11 @@ export function AddRespondentsSheet({
                   aria-busy={isSubmitting}
                 >
                   {isSubmitting ? (
-                    <LoadingSpinner label={MESSAGES.adding} className="p-0" />
+                    <LoadingSpinner
+                      placement="inline"
+                      label={MESSAGES.adding}
+                      className="p-0 [&>svg]:size-4"
+                    />
                   ) : (
                     MESSAGES.addCount(respondentCount)
                   )}

@@ -65,7 +65,9 @@ function ExploreResults({
           </li>
         ))}
       </ul>
-      {surveysQuery.isFetchingNextPage && <LoadingSpinner label={MESSAGES.loadingList} />}
+      {surveysQuery.isFetchingNextPage && (
+        <LoadingSpinner placement="inline" label={MESSAGES.loadingList} />
+      )}
       {surveysQuery.hasNextPage &&
         !surveysQuery.isFetchingNextPage &&
         !surveysQuery.isPlaceholderData && (
@@ -108,7 +110,7 @@ function ExploreContent() {
         filterOpen={filterOpen}
       />
       {queries.surveysQuery.isPlaceholderData && (
-        <LoadingSpinner label={MESSAGES.loadingList} className="py-2" />
+        <LoadingSpinner placement="inline" label={MESSAGES.loadingList} className="py-2" />
       )}
       <div aria-busy={queries.surveysQuery.isFetching}>
         <ExploreResults filter={filter} {...queries} onOpenFilter={() => setFilterOpen(true)} />

@@ -79,7 +79,7 @@ function ReportResponseForm({
           className="disabled:border-transparent disabled:bg-(--surface-negative-primary-disabled) disabled:text-primary-foreground"
         >
           {isSubmitting ? (
-            <LoadingSpinner label={MESSAGES.submitting} className="py-0" />
+            <LoadingSpinner placement="inline" label={MESSAGES.submitting} className="py-0" />
           ) : (
             MESSAGES.submit
           )}
