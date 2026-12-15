@@ -40,6 +40,8 @@
   --surface-inverse-primary-hover: rgba(48, 48, 48, 0.9);
   --surface-inverse-primary-pressed: rgba(0, 0, 0, 0.9);
   --surface-inverse-primary-disabled: rgba(27, 27, 27, 0.4);
+  --surface-inverse-secondary: rgba(71, 71, 71, 0.9);
+  --surface-inverse-tertiary: rgba(171, 171, 171, 0.9);
   --surface-neutral-primary: rgba(27, 27, 27, 0.08);
   --surface-neutral-primary-hover: rgba(27, 27, 27, 0.1);
   --surface-neutral-primary-pressed: rgba(27, 27, 27, 0.15);
