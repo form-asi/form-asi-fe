@@ -17,6 +17,7 @@ import {
 } from "@/features/my-survey/lib/report-detail";
 import { MY_SURVEY_MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
+import { getSupportMailHref } from "@/lib/support-mail";
 import { UI_MESSAGES } from "@/lib/ui-messages";
 
 const MESSAGES = MY_SURVEY_MESSAGES.reportDetail;
@@ -34,6 +35,7 @@ function ReportDetailRow({ label, children }: { label: string; children: ReactNo
 function ReportDetailContent({ report }: { report: ReportDetailData }) {
   // shortcut: 처리 결과(반환 완료·반려·신고 취소) 안내와 색은 다음 스프린트 신고 처리 작업에서 디자인대로 추가한다.
   const isPending = report.status === ReportStatus.PENDING_REVIEW;
+  const supportMailHref = getSupportMailHref();
   return (
     <div className="flex flex-col gap-4 px-page-inset pb-6">
       {isPending && (
@@ -102,8 +104,20 @@ function ReportDetailContent({ report }: { report: ReportDetailData }) {
           </ReportDetailRow>
         )}
       </dl>
-      {/* shortcut: 문의하기(S-44) 화면이 생기면 "문의하기"를 링크로 바꾼다. */}
-      <p className="text-body-sm text-foreground-tertiary">{MESSAGES.inquiry}</p>
+      <p className="text-body-sm text-foreground-tertiary">
+        {MESSAGES.inquiry.beforeLink}
+        {supportMailHref ? (
+          <a
+            href={supportMailHref}
+            className="underline focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {UI_MESSAGES.supportMail.label}
+          </a>
+        ) : (
+          UI_MESSAGES.supportMail.label
+        )}
+        {MESSAGES.inquiry.afterLink}
+      </p>
     </div>
   );
 }

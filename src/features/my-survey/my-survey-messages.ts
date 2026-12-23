@@ -115,7 +115,9 @@ export const MY_SURVEY_MESSAGES = {
     details: "자세한 신고 사유",
     evidence: "신고 스크린샷",
     evidenceImage: (order: number) => `신고 스크린샷 ${order} 원본 보기`,
-    inquiry:
-      "추가 문의사항이 있으시면 문의하기를 통해 메일을 보내 주세요. 운영진이 확인한 뒤 메일로 알려 드려요.",
+    inquiry: {
+      beforeLink: "추가 문의사항이 있으시면 ",
+      afterLink: "를 통해 메일을 보내 주세요. 운영진이 확인한 뒤 메일로 알려 드려요.",
+    },
   },
 } as const;
