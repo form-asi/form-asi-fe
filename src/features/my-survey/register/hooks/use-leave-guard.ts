@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useId, useRef } from "react";
 
-const GUARD_STATE_KEY = "formasiSurveyLeaveGuard";
+const GUARD_STATE_KEY = "teumdapSurveyLeaveGuard";
 
 /** @description 같은 URL의 표시용 history 항목으로 기기 뒤로가기를 이탈 확인에 연결 */
 export function useLeaveGuard(onRequestLeave: () => void) {

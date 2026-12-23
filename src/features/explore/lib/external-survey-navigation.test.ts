@@ -36,7 +36,7 @@ test("외부 복귀는 같은 슬롯에서 한 번, 새 슬롯에서는 다시 �
 });
 
 test("저장소 차단·손상 시 자동 진입을 건너뜀", () => {
-  sessionStorage.setItem("formasi:pending-certification", "invalid");
+  sessionStorage.setItem("teumdap:pending-certification", "invalid");
   expect(consumeExternalSurveyReturn(1)).toBe(false);
   Object.defineProperty(globalThis, "sessionStorage", {
     configurable: true,

@@ -8,7 +8,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# 폼앗이 (formasi) FE
+# 틈답 (teumdap) FE
 
 Users answer surveys to earn "help time" and spend it to collect responses for their own surveys. Mobile web first.
 
