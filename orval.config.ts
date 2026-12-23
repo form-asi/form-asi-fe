@@ -9,7 +9,7 @@ specUrl.username = "";
 specUrl.password = "";
 
 export default defineConfig({
-  formasi: {
+  teumdap: {
     input: {
       target: specUrl.toString(),
       parserOptions: basicAuth
