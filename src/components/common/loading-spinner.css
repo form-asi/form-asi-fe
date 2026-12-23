@@ -1,0 +1,30 @@
+[data-slot="loading-spinner"] {
+  visibility: hidden;
+  animation: loading-spinner-reveal 0s 0.3s forwards;
+}
+
+[data-slot="loading-spinner-message"] {
+  visibility: hidden;
+  animation: loading-spinner-reveal 0s 3s forwards;
+}
+
+[data-placement="inline"] > [data-slot="loading-spinner-message"] {
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  animation-name: loading-spinner-reveal-inline;
+}
+
+@keyframes loading-spinner-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes loading-spinner-reveal-inline {
+  to {
+    visibility: visible;
+    width: auto;
+    height: auto;
+  }
+}

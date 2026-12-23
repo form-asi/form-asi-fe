@@ -12,7 +12,12 @@ export default defineConfig([
     files: ["**/*.{ts,tsx}"],
     ...betterTailwind.configs.recommended,
     settings: {
-      "better-tailwindcss": { entryPoint: "src/app/globals.css" },
+      "better-tailwindcss": {
+        entryPoint: "src/app/globals.css",
+        selectors: {
+          extends: [{ kind: "variable", name: ".*Styles$", match: [{ type: "objectValues" }] }],
+        },
+      },
     },
     rules: {
       ...betterTailwind.configs.recommended.rules,
@@ -25,6 +30,11 @@ export default defineConfig([
       "@typescript-eslint/no-unused-vars": [
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+      // 타이포 토큰을 아는 설정이 적용된 cn만 쓰도록 강제
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "cn", message: "@/lib/utils의 cn을 사용하세요." }] },
       ],
     },
   },
