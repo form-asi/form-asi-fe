@@ -9,7 +9,7 @@ import { toOnboardingRequest } from "./onboarding-request";
 const profile: ProfileValues = {
   ...createEmptyProfile(),
   age: undefined,
-  nickname: "폼앗이",
+  nickname: "틈답",
   birthDate: "2000-02-29",
   gender: "FEMALE",
   occupation: "EMPLOYEE",
@@ -25,7 +25,7 @@ test("온보딩 요청은 생년월일과 서버 코드를 보내고 나이·숨
     petTypes: ["DOG"],
   });
   assert.deepEqual(JSON.parse(JSON.stringify(request)), {
-    nickname: "폼앗이",
+    nickname: "틈답",
     birthDate: "2000-02-29",
     gender: "FEMALE",
     occupation: "EMPLOYEE",

@@ -3,12 +3,12 @@ import { type SurveyId } from "@/api/survey-response";
 import { getExploreFilterRoute, parseExploreFilter } from "@/features/explore/lib/explore-filter";
 import { ROUTES } from "@/lib/routes";
 
-const PENDING_CERTIFICATION_KEY = "formasi:pending-certification";
+const PENDING_CERTIFICATION_KEY = "teumdap:pending-certification";
 const pendingCertificationSchema = z.object({
   surveyId: z.number().int().positive(),
   responseId: z.number().int().positive(),
 });
-const openedSlotKey = (surveyId: SurveyId) => `formasi:certification-opened:${surveyId}`;
+const openedSlotKey = (surveyId: SurveyId) => `teumdap:certification-opened:${surveyId}`;
 
 export function rememberExternalSurvey(surveyId: SurveyId, responseId: number) {
   try {

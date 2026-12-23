@@ -20,7 +20,7 @@ const jua = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "폼앗이",
+  title: "틈답",
   description: "응답한 시간만큼 내 설문의 응답을 받는 리서치 품앗이",
 };
 
