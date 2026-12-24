@@ -4,6 +4,7 @@ import {
   HELP_TIME_HISTORY_MESSAGES,
   HELP_TIME_REASON_LABELS,
   HELP_TIME_REASONS,
+  RECLAIM_REASON_LABELS,
 } from "@/features/my-page/help-time-history-messages";
 import { MY_PAGE_MESSAGES } from "@/features/my-page/my-page-messages";
 import dayjs from "@/lib/dayjs";
@@ -23,6 +24,12 @@ const historySchema = z.object({
   ),
 });
 
+function getHelpTimeReasonLabel(reason: string, changeMinutes: number) {
+  if (reason === HELP_TIME_REASONS.surveyResponseReclaimed)
+    return changeMinutes < 0 ? RECLAIM_REASON_LABELS.reclaimed : RECLAIM_REASON_LABELS.returned;
+  return HELP_TIME_REASON_LABELS.get(reason) ?? reason;
+}
+
 export function parseHelpTimeHistory(response: BaseResponseHelpTimeHistoryResponse) {
   const result = historySchema.safeParse(response?.data);
   if (!result.success) throw new Error(MY_PAGE_MESSAGES.unknownError);
@@ -31,7 +38,7 @@ export function parseHelpTimeHistory(response: BaseResponseHelpTimeHistoryRespon
     entries: result.data.items.map((transaction) => ({
       occurredAt: transaction.createdAt,
       dateLabel: dayjs(transaction.createdAt).format("YYYY.MM.DD HH:mm"),
-      reasonLabel: HELP_TIME_REASON_LABELS.get(transaction.reason) ?? transaction.reason,
+      reasonLabel: getHelpTimeReasonLabel(transaction.reason, transaction.changeMinutes),
       surveyTitle: transaction.surveyTitle || null,
       changeLabel: formatHelpTime(transaction.changeMinutes, { showPlus: true }),
       balanceLabel: formatHelpTime(transaction.balanceAfter),
