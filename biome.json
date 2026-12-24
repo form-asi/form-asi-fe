@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!src/api/generated", "!bun.lock", "!tokens"]
+    "includes": [
+      "**",
+      "!src/api/generated",
+      "!bun.lock",
+      "!tokens",
+      "!CHANGELOG.md",
+      "!.release-please-manifest.json"
+    ]
   },
   "formatter": {
     "enabled": true,
