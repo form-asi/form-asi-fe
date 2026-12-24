@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/teumdap/teumdap-fe/compare/teumdap-fe-v0.2.0...teumdap-fe-v0.3.0) (2026-12-24)
+
+
+### Features
+
+* 마이페이지와 신고 상세에 문의 메일 연결 ([#58](https://github.com/teumdap/teumdap-fe/issues/58)) ([93bf7da](https://github.com/teumdap/teumdap-fe/commit/93bf7da4623be4057d582e1cd8e863d5f1721256))
+* 신고 처리 결과와 도움 시간 회수 사유 표시 ([#59](https://github.com/teumdap/teumdap-fe/issues/59)) ([ad746ab](https://github.com/teumdap/teumdap-fe/commit/ad746aba21e7bd18dd299574e50c4fb71f2d2200))
+
 ## [0.2.0](https://github.com/teumdap/teumdap-fe/compare/teumdap-fe-v0.1.0...teumdap-fe-v0.2.0) (2026-12-23)
 
 ### Features
