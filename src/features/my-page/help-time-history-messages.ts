@@ -7,6 +7,8 @@ export const HELP_TIME_REASONS = {
   surveyResponseConfirmed: "SURVEY_RESPONSE_CONFIRMED",
   surveyCloseRefund: "SURVEY_CLOSE_REFUND",
   surveySlotExpiredRefund: "SURVEY_SLOT_EXPIRED_REFUND",
+  surveyResponseReclaimed: "SURVEY_RESPONSE_RECLAIMED",
+  signupBonusExpired: "SIGNUP_BONUS_EXPIRED",
 } as const;
 
 export const HELP_TIME_REASON_LABELS = new Map<string, string>([
@@ -16,7 +18,14 @@ export const HELP_TIME_REASON_LABELS = new Map<string, string>([
   [HELP_TIME_REASONS.surveyResponseConfirmed, "설문 응답으로 쌓임"],
   [HELP_TIME_REASONS.surveyCloseRefund, "마감으로 돌려받음"],
   [HELP_TIME_REASONS.surveySlotExpiredRefund, "마감으로 돌려받음"],
+  [HELP_TIME_REASONS.signupBonusExpired, "혜택 기간 만료로 사라짐"],
 ]);
+
+/** 신고 회수는 응답자(차감)와 등록자(반환)에게 같은 코드로 오므로 변동 방향으로 문구를 나눈다. */
+export const RECLAIM_REASON_LABELS = {
+  reclaimed: "신고로 회수됨",
+  returned: "신고로 돌려받음",
+} as const;
 
 export const HELP_TIME_FILTER_OPTIONS = [
   { code: MyHelpTimeFilter.ALL, label: "전체", emptyTitle: "아직 내역이 없어요" },
