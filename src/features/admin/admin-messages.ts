@@ -1,5 +1,5 @@
 export const ADMIN_MESSAGES = {
-  title: "폼앗이 어드민",
+  title: "틈답 어드민",
   operator: "운영진",
   navigation: "관리자 메뉴",
   collapseSidebar: "사이드바 접기",
@@ -24,11 +24,11 @@ export const ADMIN_MESSAGES = {
     },
     seedSurveys: {
       title: "시드 설문 관리",
-      description: "폼앗이 계정으로 등록한 시드 설문을 관리합니다.",
+      description: "틈답 계정으로 등록한 시드 설문을 관리합니다.",
     },
     helpTime: {
       title: "도움 시간",
-      description: "전체 도움 시간 합계와 폼앗이 계정의 시간 내역을 확인합니다.",
+      description: "전체 도움 시간 합계와 틈답 계정의 시간 내역을 확인합니다.",
     },
     recruitment: {
       title: "설문 모집 현황",
