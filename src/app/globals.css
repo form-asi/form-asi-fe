@@ -11,6 +11,9 @@
   --text-kakao-label: 1.0625rem;
   --text-kakao-label--line-height: 1.24;
   --text-kakao-label--letter-spacing: -0.02em;
+  --text-admin-title: 1.375rem;
+  --text-admin-title--line-height: 1.35;
+  --text-admin-title--letter-spacing: -0.02em;
 }
 
 @theme inline {
@@ -42,6 +45,9 @@
   --spacing-bottom-cta: calc(var(--control-height-lg) + var(--cta-inset) * 2);
   --spacing-app: var(--app-max-width);
   --spacing-app-min: var(--app-min-width);
+  --spacing-admin-min: var(--admin-min-width);
+  --spacing-admin-sidebar: var(--admin-sidebar-width);
+  --spacing-admin-sidebar-collapsed: var(--admin-sidebar-collapsed-width);
   --spacing-app-center: calc(var(--app-viewport-width) / 2);
   --spacing-header: var(--header-height);
   --spacing-tab-bar: var(--tab-bar-height);
@@ -162,6 +168,9 @@
   --bottom-cta-offset: 0px;
   --bottom-cta-safe-bottom: env(safe-area-inset-bottom, 0px);
   --app-min-width: 20rem;
+  --admin-min-width: 64rem;
+  --admin-sidebar-width: 13.75rem;
+  --admin-sidebar-collapsed-width: 3.5rem;
   --app-max-width: var(--breakpoint-app);
   --app-viewport-width: max(100vw, var(--app-min-width));
   --header-height: 3.5rem;

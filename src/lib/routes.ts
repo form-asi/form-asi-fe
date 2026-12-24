@@ -23,6 +23,17 @@ export const ROUTES = {
   helpTime: "/my-page/help-time",
   profileEdit: "/my-page/profile",
   settings: "/my-page/settings",
+  admin: {
+    home: "/admin",
+    reports: "/admin/reports",
+    seedSurveys: "/admin/seed-surveys",
+    helpTime: "/admin/help-time",
+    recruitment: "/admin/recruitment",
+    perceivedDuration: "/admin/perceived-duration",
+    userProgress: "/admin/user-progress",
+  },
 } as const;
 
-export type AppRoute = Extract<(typeof ROUTES)[keyof typeof ROUTES], string>;
+export type AppRoute =
+  | Extract<(typeof ROUTES)[keyof typeof ROUTES], string>
+  | (typeof ROUTES.admin)[keyof typeof ROUTES.admin];
