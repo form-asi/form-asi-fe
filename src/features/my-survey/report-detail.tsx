@@ -3,7 +3,6 @@
 import dayjs from "dayjs";
 import { type ReactNode } from "react";
 import { useReportDetail as useReportDetailQuery } from "@/api/generated/endpoints/survey/survey";
-import { ReportStatus } from "@/api/generated/models";
 import { type ResponseId, type SurveyId } from "@/api/survey-response";
 import { AppHeader } from "@/components/common/app-header";
 import { EmptyState } from "@/components/common/empty-state";
@@ -12,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ReportSkeleton } from "@/features/my-survey/components/my-survey-skeletons";
 import {
   getReportReasonLabel,
+  getReportStatusPresentation,
   parseReportDetail,
   type ReportDetail as ReportDetailData,
 } from "@/features/my-survey/lib/report-detail";
@@ -19,6 +19,7 @@ import { MY_SURVEY_MESSAGES } from "@/features/my-survey/my-survey-messages";
 import { ROUTES } from "@/lib/routes";
 import { getSupportMailHref } from "@/lib/support-mail";
 import { UI_MESSAGES } from "@/lib/ui-messages";
+import { cn } from "@/lib/utils";
 
 const MESSAGES = MY_SURVEY_MESSAGES.reportDetail;
 const DATE_TIME_FORMAT = "YYYY.MM.DD HH:mm";
@@ -33,19 +34,16 @@ function ReportDetailRow({ label, children }: { label: string; children: ReactNo
 }
 
 function ReportDetailContent({ report }: { report: ReportDetailData }) {
-  // shortcut: 처리 결과(반환 완료·반려·신고 취소) 안내와 색은 다음 스프린트 신고 처리 작업에서 디자인대로 추가한다.
-  const isPending = report.status === ReportStatus.PENDING_REVIEW;
+  const statusPresentation = getReportStatusPresentation(report);
   const supportMailHref = getSupportMailHref();
   return (
     <div className="flex flex-col gap-4 px-page-inset pb-6">
-      {isPending && (
-        <p
-          role="status"
-          className="rounded-sm bg-cautionary-subtle p-3 text-body-lg font-medium text-cautionary"
-        >
-          {MESSAGES.pendingNotice}
-        </p>
-      )}
+      <p
+        role="status"
+        className={cn("rounded-sm p-3 text-body-lg font-medium", statusPresentation.noticeClass)}
+      >
+        {statusPresentation.notice}
+      </p>
       <dl className="flex flex-col gap-6">
         <ReportDetailRow label={MESSAGES.reportedAt}>
           <time dateTime={report.reportedAt}>
@@ -54,13 +52,12 @@ function ReportDetailContent({ report }: { report: ReportDetailData }) {
         </ReportDetailRow>
         <ReportDetailRow label={MESSAGES.status}>
           <Badge
-            className={
-              isPending
-                ? "h-5.5 rounded-[--spacing(1)] bg-cautionary-subtle px-1.5 text-label-sm font-medium text-cautionary"
-                : "h-5.5 rounded-[--spacing(1)] bg-muted px-1.5 text-label-sm font-medium text-foreground-secondary"
-            }
+            className={cn(
+              "h-5.5 rounded-[--spacing(1)] px-1.5 text-label-sm font-medium",
+              statusPresentation.badgeClass,
+            )}
           >
-            {MESSAGES.statusLabels[report.status]}
+            {statusPresentation.label}
           </Badge>
         </ReportDetailRow>
         <ReportDetailRow label={MESSAGES.target}>{report.nickname}</ReportDetailRow>
