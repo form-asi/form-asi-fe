@@ -1,5 +1,5 @@
 export const UI_MESSAGES = {
-  serviceName: "폼앗이",
+  serviceName: "틈답",
   checkingSession: "로그인 상태를 확인하고 있어요",
   loading: "불러오는 중이에요",
   comingSoon: "준비 중",
@@ -10,6 +10,9 @@ export const UI_MESSAGES = {
   done: "완료",
   invalidField: "입력 내용을 확인해 주세요",
   notifications: "알림",
+  supportMail: {
+    label: "문의하기",
+  },
   recruitment: {
     title: "모집 현황",
     answeringCount: (count: number) => `${count}명 참여중`,

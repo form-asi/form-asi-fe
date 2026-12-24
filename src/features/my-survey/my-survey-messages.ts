@@ -99,7 +99,20 @@ export const MY_SURVEY_MESSAGES = {
   reportDetail: {
     title: "신고 내역 상세",
     loading: "신고 내역을 불러오고 있어요",
-    pendingNotice: "운영진이 신고 내용을 확인하고 있어요. 결과가 나오면 알림으로 알려 드릴게요.",
+    statusNotices: {
+      PENDING_REVIEW: () =>
+        "운영진이 신고 내용을 확인하고 있어요. 결과가 나오면 알림으로 알려 드릴게요.",
+      RECLAIMED: (minutes: number | null) =>
+        minutes === null
+          ? "신고가 인정되어 도움 시간을 돌려드렸어요."
+          : `신고가 인정되어 도움 시간 ${minutes}분을 돌려드렸어요.`,
+      REJECTED: () =>
+        "신고가 인정되지 않아 도움 시간은 반환되지 않아요. 이 응답은 다시 신고할 수 없어요.",
+      CANCELED: (minutes: number | null) =>
+        minutes === null
+          ? "응답자의 이의 제기가 인정되어 신고가 취소됐어요. 돌려받은 도움 시간은 다시 차감하지 않았어요."
+          : `응답자의 이의 제기가 인정되어 신고가 취소됐어요. 돌려받은 도움 시간 ${minutes}분은 다시 차감하지 않았어요.`,
+    },
     reportedAt: "신고 접수 시각",
     status: "처리 상태",
     statusLabels: {
@@ -115,7 +128,9 @@ export const MY_SURVEY_MESSAGES = {
     details: "자세한 신고 사유",
     evidence: "신고 스크린샷",
     evidenceImage: (order: number) => `신고 스크린샷 ${order} 원본 보기`,
-    inquiry:
-      "추가 문의사항이 있으시면 문의하기를 통해 메일을 보내 주세요. 운영진이 확인한 뒤 메일로 알려 드려요.",
+    inquiry: {
+      beforeLink: "추가 문의사항이 있으시면 ",
+      afterLink: "를 통해 메일을 보내 주세요. 운영진이 확인한 뒤 메일로 알려 드려요.",
+    },
   },
 } as const;

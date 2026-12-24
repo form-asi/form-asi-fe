@@ -128,3 +128,21 @@ test("스프린트2 적립·인원 추가·마감 반환 사유 표시", () => {
     reasons.map(([, label]) => label),
   );
 });
+
+test("신고 회수는 차감이면 회수됨, 반환이면 돌려받음. 혜택 만료와 모르는 코드 표시", () => {
+  const history = parseHelpTimeHistory({
+    data: {
+      helpTimeMinutes: 0,
+      items: [
+        { ...transaction, reason: HELP_TIME_REASONS.surveyResponseReclaimed, changeMinutes: -10 },
+        { ...transaction, reason: HELP_TIME_REASONS.surveyResponseReclaimed, changeMinutes: 10 },
+        { ...transaction, reason: HELP_TIME_REASONS.signupBonusExpired, changeMinutes: -5 },
+        { ...transaction, reason: "NEW_SERVER_REASON", changeMinutes: 1 },
+      ],
+    },
+  });
+  assert.deepEqual(
+    history.entries.map((entry) => entry.reasonLabel),
+    ["신고로 회수됨", "신고로 돌려받음", "혜택 기간 만료로 사라짐", "NEW_SERVER_REASON"],
+  );
+});
